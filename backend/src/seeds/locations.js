@@ -1,0 +1,67 @@
+const POINTS = {
+  'Varachha': [72.858, 21.2093],
+  'Mota Varachha': [72.879, 21.2415],
+  'Katargam': [72.832, 21.229],
+  'Udhna': [72.844, 21.17],
+  'Pandesara': [72.836, 21.146],
+  'Sachin': [72.883, 21.087],
+  'Limbayat': [72.863, 21.173],
+  'Puna': [72.876, 21.199],
+  'Kapodra': [72.871, 21.219],
+  'Amroli': [72.856, 21.247],
+  'Sarthana': [72.904, 21.233],
+  'Adajan': [72.794, 21.196],
+  'Bhestan': [72.813, 21.148],
+  'Dindoli': [72.864, 21.145],
+  'Godadara': [72.872, 21.161],
+  'Ring Road': [72.836, 21.191],
+  'Kamrej': [72.96, 21.27],
+  'Olpad': [72.752, 21.336],
+};
+
+const area = (en, hi, gu) => ({ name: { en, hi, gu }, point: POINTS[en] ? { type: 'Point', coordinates: POINTS[en] } : undefined });
+
+module.exports = {
+  country: { slug: 'india', name: { en: 'India', hi: 'भारत', gu: 'ભારત' } },
+  states: [
+    {
+      slug: 'gujarat',
+      name: { en: 'Gujarat', hi: 'गुजरात', gu: 'ગુજરાત' },
+      cities: [
+        {
+          slug: 'surat',
+          name: { en: 'Surat', hi: 'सूरत', gu: 'સુરત' },
+          areas: [
+            area('Varachha', 'वराछा', 'વરાછા'),
+            area('Mota Varachha', 'मोटा वराछा', 'મોટા વરાછા'),
+            area('Katargam', 'कतारगाम', 'કતારગામ'),
+            area('Udhna', 'उधना', 'ઉધના'),
+            area('Pandesara', 'पांडेसरा', 'પાંડેસરા'),
+            area('Sachin', 'सचिन', 'સચિન'),
+            area('Limbayat', 'लिंबायत', 'લિંબાયત'),
+            area('Puna', 'पुणा', 'પુણા'),
+            area('Kapodra', 'कापोद्रा', 'કાપોદ્રા'),
+            area('Amroli', 'अमरोली', 'અમરોલી'),
+            area('Sarthana', 'सरथाणा', 'સરથાણા'),
+            area('Adajan', 'अडाजण', 'અડાજણ'),
+            area('Bhestan', 'भेस्तान', 'ભેસ્તાન'),
+            area('Dindoli', 'डिंडोली', 'ડિંડોલી'),
+            area('Godadara', 'गोडादरा', 'ગોડાદરા'),
+            area('Ring Road', 'रिंग रोड', 'રિંગ રોડ'),
+            area('Kamrej', 'कामरेज', 'કામરેજ'),
+            area('Olpad', 'ओलपाड', 'ઓલપાડ'),
+          ],
+        },
+        { slug: 'ahmedabad', name: { en: 'Ahmedabad', hi: 'अहमदाबाद', gu: 'અમદાવાદ' }, areas: [] },
+        { slug: 'vadodara', name: { en: 'Vadodara', hi: 'वडोदरा', gu: 'વડોદરા' }, areas: [] },
+        { slug: 'rajkot', name: { en: 'Rajkot', hi: 'राजकोट', gu: 'રાજકોટ' }, areas: [] },
+      ],
+    },
+    { slug: 'maharashtra', name: { en: 'Maharashtra', hi: 'महाराष्ट्र', gu: 'મહારાષ્ટ્ર' }, cities: [{ slug: 'mumbai', name: { en: 'Mumbai', hi: 'मुंबई', gu: 'મુંબઈ' }, areas: [] }] },
+    { slug: 'delhi', name: { en: 'Delhi', hi: 'दिल्ली', gu: 'દિલ્હી' }, cities: [{ slug: 'delhi', name: { en: 'Delhi', hi: 'दिल्ली', gu: 'દિલ્હી' }, areas: [] }] },
+    { slug: 'rajasthan', name: { en: 'Rajasthan', hi: 'राजस्थान', gu: 'રાજસ્થાન' }, cities: [{ slug: 'jaipur', name: { en: 'Jaipur', hi: 'जयपुर', gu: 'જયપુર' }, areas: [] }] },
+    { slug: 'west-bengal', name: { en: 'West Bengal', hi: 'पश्चिम बंगाल', gu: 'પશ્ચિમ બંગાળ' }, cities: [{ slug: 'kolkata', name: { en: 'Kolkata', hi: 'कोलकाता', gu: 'કોલકાતા' }, areas: [] }] },
+    { slug: 'uttar-pradesh', name: { en: 'Uttar Pradesh', hi: 'उत्तर प्रदेश', gu: 'ઉત્તર પ્રદેશ' }, cities: [{ slug: 'lucknow', name: { en: 'Lucknow', hi: 'लखनऊ', gu: 'લખનઉ' }, areas: [] }] },
+    { slug: 'telangana', name: { en: 'Telangana', hi: 'तेलंगाना', gu: 'તેલંગાણા' }, cities: [{ slug: 'hyderabad', name: { en: 'Hyderabad', hi: 'हैदराबाद', gu: 'હૈદરાબાદ' }, areas: [] }] },
+  ],
+};

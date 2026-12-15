@@ -1,0 +1,245 @@
+@use 'design-system' as ds;
+
+.queues {
+  display: grid;
+  gap: ds.space(3);
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  margin-bottom: ds.space(5);
+}
+
+.queue {
+  @include ds.card(true);
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 0 ds.space(3);
+  padding: ds.space(4);
+  color: ds.color('text');
+
+  &:hover {
+    text-decoration: none;
+    color: ds.color('text');
+  }
+
+  .mat-icon {
+    grid-row: span 2;
+    color: ds.color('text-subtle');
+  }
+}
+
+.queue--busy {
+  border-color: ds.color('accent');
+
+  .mat-icon {
+    color: ds.color('warning');
+  }
+}
+
+.queue__value {
+  @include ds.text-style('h4');
+  color: ds.color('primary');
+}
+
+.queue__label {
+  color: ds.color('text-muted');
+  @include ds.text-style('body-sm');
+}
+
+.tiles {
+  display: grid;
+  gap: ds.space(3);
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  margin-bottom: ds.space(5);
+}
+
+.tile {
+  @include ds.card;
+  display: grid;
+  gap: ds.space(1);
+  padding: ds.space(4) ds.space(5);
+}
+
+.tile__label {
+  color: ds.color('text-muted');
+  @include ds.text-style('label');
+}
+
+.tile__value {
+  @include ds.text-style('h2');
+  color: ds.color('primary');
+  font-variant-numeric: tabular-nums;
+}
+
+.tile__sub {
+  color: ds.color('text-muted');
+  @include ds.text-style('caption');
+}
+
+.chart-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: ds.space(2);
+
+  h2 {
+    margin-bottom: ds.space(2);
+  }
+}
+
+.legend {
+  display: flex;
+  gap: ds.space(4);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  color: ds.color('text-muted');
+  @include ds.text-style('body-sm');
+
+  li {
+    display: inline-flex;
+    align-items: center;
+    gap: ds.space(2);
+  }
+}
+
+.swatch {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  margin-right: ds.space(1);
+}
+
+.swatch--worker {
+  background: ds.color('secondary');
+}
+
+.swatch--employer {
+  background: ds.color('accent');
+}
+
+.chart {
+  position: relative;
+
+  svg {
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+}
+
+.grid {
+  stroke: ds.color('border');
+  stroke-width: 1;
+}
+
+.axis {
+  fill: ds.color('text-subtle');
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+.bar--worker {
+  fill: ds.color('secondary');
+}
+
+.bar--employer {
+  fill: ds.color('accent');
+}
+
+.hit {
+  fill: transparent;
+}
+
+.tooltip {
+  position: absolute;
+  top: 0;
+  transform: translateX(-50%);
+  display: grid;
+  gap: 2px;
+  padding: ds.space(2) ds.space(3);
+  background: ds.color('surface');
+  border: 1px solid ds.color('border');
+  border-radius: ds.radius('md');
+  box-shadow: ds.shadow('md');
+  pointer-events: none;
+  white-space: nowrap;
+
+  &[data-align='end'] {
+    transform: translateX(-100%);
+  }
+
+  &[data-align='start'] {
+    transform: none;
+  }
+  @include ds.text-style('caption');
+}
+
+.chart-table {
+  margin-top: ds.space(3);
+
+  summary {
+    cursor: pointer;
+    color: ds.color('link');
+    @include ds.text-style('label');
+  }
+
+  table {
+    margin-top: ds.space(2);
+    border-collapse: collapse;
+    font-variant-numeric: tabular-nums;
+  }
+
+  th,
+  td {
+    padding: ds.space(1) ds.space(4) ds.space(1) 0;
+    text-align: left;
+    border-bottom: 1px solid ds.color('border');
+  }
+}
+
+.recent {
+  display: grid;
+  gap: ds.space(5);
+  margin-top: ds.space(5);
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+
+  .panel + .panel {
+    margin-top: 0;
+  }
+}
+
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+
+  li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: ds.space(3);
+    padding: ds.space(3) 0;
+    border-bottom: 1px solid ds.color('border');
+
+    &:last-child {
+      border-bottom: 0;
+    }
+  }
+
+  a {
+    display: grid;
+    min-width: 0;
+  }
+}
+
+.list__main {
+  color: ds.color('text');
+  font-weight: ds.font-weight('semibold');
+  @include ds.truncate;
+}
+
+.list__sub {
+  color: ds.color('text-muted');
+  @include ds.text-style('caption');
+}

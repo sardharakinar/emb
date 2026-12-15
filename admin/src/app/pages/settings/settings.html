@@ -1,0 +1,132 @@
+<header class="page-head">
+  <div>
+    <h1>Website settings</h1>
+    <p>
+      Name, contact details, search engine text, languages and job rules.
+      @if (loaded()?.updatedAt) { Last saved {{ loaded()?.updatedAt | day: true }}. }
+    </p>
+  </div>
+</header>
+
+@if (loaded()) {
+  <form [formGroup]="form" (ngSubmit)="save()" novalidate class="settings">
+    <section class="panel">
+      <h2>Brand</h2>
+      <div class="form-grid">
+        <mat-form-field>
+          <mat-label>Website name</mat-label>
+          <input matInput formControlName="siteName" maxlength="80" />
+          <mat-error>2 to 80 characters</mat-error>
+        </mat-form-field>
+        <mat-form-field>
+          <mat-label>Logo address (URL)</mat-label>
+          <input matInput formControlName="logoUrl" placeholder="https://" />
+          <mat-error>Start with https://</mat-error>
+        </mat-form-field>
+      </div>
+      <h3 class="sub">Theme colours</h3>
+      <p class="muted space-bottom">Stored for the website. The admin panel keeps its own colours.</p>
+      <div class="colours" formGroupName="theme">
+        @for (c of ['primary', 'secondary', 'accent']; track c) {
+          <div class="colour">
+            <input type="color" [formControlName]="c" [attr.aria-label]="c + ' colour picker'" />
+            <mat-form-field>
+              <mat-label>{{ c === 'primary' ? 'Main' : c === 'secondary' ? 'Second' : 'Highlight' }} colour</mat-label>
+              <input matInput [formControlName]="c" maxlength="7" />
+              <mat-error>Use a colour like #142D4E</mat-error>
+            </mat-form-field>
+          </div>
+        }
+      </div>
+    </section>
+
+    <section class="panel" formGroupName="contact">
+      <h2>Contact details shown on the website</h2>
+      <div class="form-grid">
+        <mat-form-field>
+          <mat-label>Phone</mat-label>
+          <input matInput formControlName="phone" inputmode="tel" maxlength="20" />
+        </mat-form-field>
+        <mat-form-field>
+          <mat-label>WhatsApp</mat-label>
+          <input matInput formControlName="whatsapp" inputmode="tel" maxlength="20" />
+        </mat-form-field>
+        <mat-form-field>
+          <mat-label>Email</mat-label>
+          <input matInput type="email" formControlName="email" />
+          <mat-error>Enter a valid email</mat-error>
+        </mat-form-field>
+        <mat-form-field class="span-all">
+          <mat-label>Address</mat-label>
+          <input matInput formControlName="address" maxlength="300" />
+        </mat-form-field>
+      </div>
+    </section>
+
+    <section class="panel" formGroupName="seo">
+      <h2>Search engines and sharing</h2>
+      <div class="form-grid">
+        <mat-form-field class="span-all">
+          <mat-label>Home page title</mat-label>
+          <input matInput formControlName="title" maxlength="70" #seoTitle />
+          <mat-hint align="end">{{ seoTitle.value.length }} / 70</mat-hint>
+        </mat-form-field>
+        <mat-form-field class="span-all">
+          <mat-label>Home page description</mat-label>
+          <textarea matInput rows="2" formControlName="description" maxlength="170" #seoDesc></textarea>
+          <mat-hint align="end">{{ seoDesc.value.length }} / 170</mat-hint>
+        </mat-form-field>
+        <mat-form-field class="span-all">
+          <mat-label>Share image address (URL)</mat-label>
+          <input matInput formControlName="ogImageUrl" placeholder="https://" />
+          <mat-error>Start with https://</mat-error>
+        </mat-form-field>
+      </div>
+    </section>
+
+    <section class="panel" formGroupName="languages">
+      <h2>Languages</h2>
+      <div class="langs">
+        @for (l of langs; track l.code) {
+          <mat-checkbox [checked]="form.controls.languages.controls.enabled.value.includes(l.code)" (change)="toggleLang(l.code, $event.checked)">{{ l.label }}</mat-checkbox>
+        }
+      </div>
+      <mat-form-field>
+        <mat-label>Default language</mat-label>
+        <mat-select formControlName="default">
+          @for (l of langs; track l.code) {
+            <mat-option [value]="l.code">{{ l.label }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+      @if (form.controls.languages.hasError('defaultOff')) {
+        <p class="note note--danger">The default language must be turned on.</p>
+      }
+      @if (form.controls.languages.hasError('none')) {
+        <p class="note note--danger">Turn on at least one language.</p>
+      }
+    </section>
+
+    <section class="panel">
+      <h2>Job rules</h2>
+      <div class="form-grid">
+        <mat-form-field>
+          <mat-label>Jobs stay live for (days)</mat-label>
+          <input matInput type="number" min="1" max="365" formControlName="jobExpiryDays" />
+          <mat-hint>Applies to jobs approved from now on</mat-hint>
+          <mat-error>1 to 365 days</mat-error>
+        </mat-form-field>
+      </div>
+      <mat-slide-toggle formControlName="autoApproveVerifiedEmployers" class="space-top">
+        Publish jobs from verified companies without waiting for approval
+      </mat-slide-toggle>
+    </section>
+
+    <div class="form-actions sticky-actions">
+      <button mat-button type="button" (click)="load()" [disabled]="busy() || form.pristine">Undo changes</button>
+      <button mat-flat-button type="submit" [disabled]="busy()">Save settings</button>
+    </div>
+  </form>
+} @else {
+  <div class="loading"><mat-spinner diameter="36" /></div>
+}

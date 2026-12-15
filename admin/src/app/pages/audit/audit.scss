@@ -1,0 +1,91 @@
+@use 'design-system' as ds;
+
+.log {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.log__item {
+  border-bottom: 1px solid ds.color('border');
+
+  &.is-open {
+    background: ds.color('surface-muted');
+  }
+}
+
+.log__row {
+  display: grid;
+  grid-template-columns: 180px minmax(0, 1fr) 180px 24px;
+  align-items: center;
+  gap: ds.space(3);
+  width: 100%;
+  padding: ds.space(3) ds.space(4);
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+
+  &:hover {
+    background: ds.color('surface-muted');
+  }
+
+  &:focus-visible {
+    @include ds.focus-ring;
+  }
+
+  @include ds.media-down('md') {
+    grid-template-columns: minmax(0, 1fr) 24px;
+
+    .log__when,
+    .log__who {
+      grid-column: 1;
+    }
+  }
+}
+
+.log__when,
+.log__who {
+  color: ds.color('text-muted');
+  @include ds.text-style('body-sm');
+}
+
+.log__detail {
+  padding: 0 ds.space(4) ds.space(4);
+}
+
+.diff {
+  width: 100%;
+  border-collapse: collapse;
+  @include ds.text-style('body-sm');
+
+  th,
+  td {
+    padding: ds.space(2);
+    text-align: left;
+    vertical-align: top;
+    border-bottom: 1px solid ds.color('border');
+    overflow-wrap: anywhere;
+  }
+
+  th {
+    color: ds.color('text-muted');
+    @include ds.text-style('label');
+  }
+}
+
+.diff__before {
+  color: ds.color('danger');
+}
+
+.diff__after {
+  color: ds.color('success');
+}
+
+.log__meta {
+  margin-top: ds.space(3);
+  color: ds.color('text-muted');
+  @include ds.text-style('caption');
+}

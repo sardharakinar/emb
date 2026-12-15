@@ -1,0 +1,118 @@
+<header class="page-head">
+  <div>
+    <h1>Jobs</h1>
+    <p>Approve new jobs, fix mistakes and remove bad posts.</p>
+  </div>
+</header>
+
+<mat-tab-group [selectedIndex]="tabIndex()" (selectedIndexChange)="selectTab($event)" mat-stretch-tabs="false" animationDuration="0ms" class="tabs">
+  @for (t of tabs; track t.value) {
+    <mat-tab [label]="t.label" />
+  }
+</mat-tab-group>
+
+<div class="filters">
+  <mat-form-field class="filters__search">
+    <mat-label>Search title or company</mat-label>
+    <mat-icon matPrefix>search</mat-icon>
+    <input matInput type="search" [value]="q() ?? ''" (input)="search($any($event.target).value)" />
+  </mat-form-field>
+  <mat-form-field>
+    <mat-label>City</mat-label>
+    <mat-select [value]="city() ?? ''" (selectionChange)="list.setQuery({ city: $event.value })">
+      <mat-option value="">All cities</mat-option>
+      @for (c of cities(); track c.id) {
+        <mat-option [value]="c.id">{{ c.name.en }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+  <mat-form-field>
+    <mat-label>Category</mat-label>
+    <mat-select [value]="category() ?? ''" (selectionChange)="list.setQuery({ category: $event.value })">
+      <mat-option value="">All categories</mat-option>
+      @for (c of categories(); track c.id) {
+        <mat-option [value]="c.id">{{ c.name.en }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+  <mat-form-field>
+    <mat-label>Featured</mat-label>
+    <mat-select [value]="featured() ?? ''" (selectionChange)="list.setQuery({ featured: $event.value })">
+      <mat-option value="">Any</mat-option>
+      <mat-option value="true">Featured only</mat-option>
+      <mat-option value="false">Not featured</mat-option>
+    </mat-select>
+  </mat-form-field>
+  <mat-form-field>
+    <mat-label>Order</mat-label>
+    <mat-select [value]="sort() ?? (current() === 'pending' ? 'oldest' : 'newest')" (selectionChange)="list.setQuery({ sort: $event.value })">
+      <mat-option value="newest">Newest first</mat-option>
+      <mat-option value="oldest">Oldest first</mat-option>
+    </mat-select>
+  </mat-form-field>
+</div>
+@if (employer()) {
+  <p class="note space-bottom">Showing the jobs of one company. <a href="" (click)="$event.preventDefault(); list.setQuery({ employer: null })">Show all companies</a></p>
+}
+
+<section class="panel panel--flush">
+  @if (list.loading()) {
+    <mat-progress-bar mode="indeterminate" />
+  }
+  <div class="table-wrap">
+    <table mat-table [dataSource]="list.items()" class="data">
+      <ng-container matColumnDef="job">
+        <th mat-header-cell *matHeaderCellDef>Job</th>
+        <td mat-cell *matCellDef="let j">
+          <a class="cell-main" [routerLink]="['/jobs', j.id]">{{ j.title }}</a>
+          <span class="cell-sub">
+            {{ j.companyName }}
+            @if (j.employer?.verified) { · verified company }
+            @if (j.employer?.userStatus === 'blocked') { · <strong>employer blocked</strong> }
+          </span>
+        </td>
+      </ng-container>
+      <ng-container matColumnDef="place">
+        <th mat-header-cell *matHeaderCellDef>Place and pay</th>
+        <td mat-cell *matCellDef="let j">
+          {{ j.city | place }}{{ j.area ? ', ' + (j.area | place) : '' }}
+          <span class="cell-sub">{{ j.salary | salary }}</span>
+        </td>
+      </ng-container>
+      <ng-container matColumnDef="status">
+        <th mat-header-cell *matHeaderCellDef>Status</th>
+        <td mat-cell *matCellDef="let j">
+          <div class="chips">
+            <app-status [value]="j.status" />
+            @if (j.isFeatured) { <app-status value="featured" /> }
+          </div>
+        </td>
+      </ng-container>
+      <ng-container matColumnDef="counts">
+        <th mat-header-cell *matHeaderCellDef>Views · applied</th>
+        <td mat-cell *matCellDef="let j">{{ j.counts.views }} · {{ j.counts.applications }}</td>
+      </ng-container>
+      <ng-container matColumnDef="dates">
+        <th mat-header-cell *matHeaderCellDef>Dates</th>
+        <td mat-cell *matCellDef="let j">
+          @if (j.status === 'pending') {
+            Sent {{ j.submittedAt | day: true }}
+          } @else {
+            Posted {{ j.createdAt | day }}
+          }
+          @if (j.expiresAt && j.status === 'approved') {
+            <span class="cell-sub">Ends {{ j.expiresAt | day }}</span>
+          }
+        </td>
+      </ng-container>
+      <tr mat-header-row *matHeaderRowDef="columns"></tr>
+      <tr mat-row *matRowDef="let row; columns: columns"></tr>
+    </table>
+  </div>
+  @if (!list.loading() && !list.items().length) {
+    <div class="empty"><mat-icon>work_off</mat-icon><p>No jobs here.</p></div>
+  }
+  @if (list.meta(); as m) {
+    <mat-paginator [length]="m.total" [pageIndex]="m.page - 1" [pageSize]="m.limit" [pageSizeOptions]="[20, 50, 100]" (page)="list.pageChange($event)" />
+  }
+</section>

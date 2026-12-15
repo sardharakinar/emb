@@ -1,0 +1,51 @@
+$colors: (
+  'primary': #142d4e,
+  'secondary': #0d9488,
+  'accent': #f59e0b,
+
+  'bg': #f3f6fa,
+  'surface': #ffffff,
+  'surface-muted': #f8fafc,
+  'surface-inverse': #0c1d33,
+  'skeleton': #e7edf5,
+
+  'text': #1f2937,
+  'text-muted': #4b5563,
+  'text-subtle': #5f6b7a,
+  'text-inverse': #ffffff,
+  'text-inverse-muted': #c3cfdf,
+
+  'on-primary': #ffffff,
+  'on-secondary': #ffffff,
+  'on-accent': #0c1d33,
+
+  'border': #e2e8f0,
+  'border-strong': #cbd5e1,
+
+  'success': #15803d,
+  'success-soft': #ecfdf3,
+  'warning': #b45309,
+  'warning-soft': #fffbeb,
+  'danger': #dc2626,
+  'danger-soft': #fef2f2,
+  'info': #1d4ed8,
+  'info-soft': #eff6ff,
+
+  'whatsapp': #25d366,
+  'on-whatsapp': #0c1d33,
+
+  'overlay': rgb(12 29 51 / 0.55),
+);
+
+$derived-colors: (
+  'primary-hover': 'color-mix(in srgb, var(--color-primary) 85%, #000)',
+  'primary-soft': 'color-mix(in srgb, var(--color-primary) 8%, #fff)',
+  'secondary-strong': 'color-mix(in srgb, var(--color-secondary) 80%, #000)',
+  'secondary-hover': 'color-mix(in srgb, var(--color-secondary) 68%, #000)',
+  'secondary-soft': 'color-mix(in srgb, var(--color-secondary) 10%, #fff)',
+  'accent-hover': 'color-mix(in srgb, var(--color-accent) 88%, #000)',
+  'accent-soft': 'color-mix(in srgb, var(--color-accent) 12%, #fff)',
+  'link': 'var(--color-secondary-strong)',
+  'link-hover': 'var(--color-secondary-hover)',
+  'focus-ring': 'color-mix(in srgb, var(--color-secondary) 45%, transparent)',
+);

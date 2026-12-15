@@ -1,0 +1,14 @@
+$statuses: (
+  'draft': ('fg': 'text-muted', 'bg': 'surface-muted'),
+  'pending': ('fg': 'warning', 'bg': 'warning-soft'),
+  'approved': ('fg': 'success', 'bg': 'success-soft'),
+  'rejected': ('fg': 'danger', 'bg': 'danger-soft'),
+  'expired': ('fg': 'text-subtle', 'bg': 'skeleton'),
+  'closed': ('fg': 'primary', 'bg': 'primary-soft'),
+  'featured': ('fg': 'on-accent', 'bg': 'accent-soft'),
+  'verified': ('fg': 'secondary-strong', 'bg': 'secondary-soft'),
+  'applied': ('fg': 'info', 'bg': 'info-soft'),
+  'shortlisted': ('fg': 'secondary-strong', 'bg': 'secondary-soft'),
+  'hired': ('fg': 'success', 'bg': 'success-soft'),
+  'blocked': ('fg': 'danger', 'bg': 'danger-soft'),
+);

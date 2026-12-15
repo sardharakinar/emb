@@ -1,0 +1,67 @@
+@use 'design-system' as ds;
+
+.card {
+  @include ds.card;
+  padding: ds.space(5);
+  display: flex;
+  flex-direction: column;
+  gap: ds.space(3);
+}
+
+.featured {
+  border: 2px solid ds.color('accent');
+}
+
+.top {
+  display: flex;
+  gap: ds.space(3);
+  align-items: center;
+}
+
+.avatar {
+  width: 56px;
+  height: 56px;
+  flex-shrink: 0;
+  border-radius: ds.radius('circle');
+  object-fit: cover;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: ds.color('secondary-soft');
+  color: ds.color('secondary-strong');
+  font-weight: ds.font-weight('bold');
+  font-size: ds.font-size('lg');
+}
+
+.who {
+  min-width: 0;
+
+  h3 {
+    @include ds.text-style('h6');
+    @include ds.truncate;
+  }
+
+  a {
+    color: ds.color('primary');
+  }
+}
+
+.headline {
+  font-size: ds.font-size('sm');
+  color: ds.color('text-muted');
+}
+
+.foot {
+  margin-top: auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: ds.space(3);
+  padding-top: ds.space(3);
+  border-top: 1px solid ds.color('border');
+}
+
+.rate {
+  font-weight: ds.font-weight('bold');
+  color: ds.color('secondary-strong');
+}

@@ -1,0 +1,42 @@
+<main class="login">
+  <section class="login__card" aria-labelledby="login-title">
+    <div class="login__brand">
+      <span class="login__mark" aria-hidden="true">EJ</span>
+      <div>
+        <h1 id="login-title">Admin sign in</h1>
+        <p>Embroidery Jobs control panel</p>
+      </div>
+    </div>
+
+    @if (expired()) {
+      <p class="note note--warn" role="status">Your session ended. Please sign in again.</p>
+    }
+    @if (error(); as message) {
+      <p class="note note--danger" role="alert">{{ message }}</p>
+    }
+
+    <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      <mat-form-field class="full">
+        <mat-label>Email</mat-label>
+        <input matInput type="email" formControlName="email" autocomplete="username" required />
+        <mat-error>Enter your admin email</mat-error>
+      </mat-form-field>
+      <mat-form-field class="full">
+        <mat-label>Password</mat-label>
+        <input matInput [type]="showPassword() ? 'text' : 'password'" formControlName="password" autocomplete="current-password" required />
+        <button mat-icon-button matSuffix type="button" (click)="showPassword.set(!showPassword())" [attr.aria-label]="showPassword() ? 'Hide password' : 'Show password'">
+          <mat-icon>{{ showPassword() ? 'visibility_off' : 'visibility' }}</mat-icon>
+        </button>
+        <mat-error>Enter your password</mat-error>
+      </mat-form-field>
+      <button mat-flat-button class="full login__submit" type="submit" [disabled]="busy()">
+        @if (busy()) {
+          <mat-spinner diameter="20" />
+        } @else {
+          Sign in
+        }
+      </button>
+    </form>
+    <p class="login__help">Forgot your password? Ask a super admin to reset it.</p>
+  </section>
+</main>

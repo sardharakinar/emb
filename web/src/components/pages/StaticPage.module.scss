@@ -1,0 +1,48 @@
+@use 'design-system' as ds;
+
+.wrap {
+  max-width: 760px;
+
+  h1 {
+    @include ds.text-style('h1');
+    margin-bottom: ds.space(6);
+  }
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: ds.space(4);
+  line-height: 1.7;
+
+  h2 {
+    @include ds.text-style('h4');
+    margin-top: ds.space(4);
+  }
+
+  details {
+    padding: ds.space(4) ds.space(5);
+  }
+
+  summary {
+    cursor: pointer;
+    font-weight: ds.font-weight('semibold');
+  }
+
+  dl {
+    margin: 0;
+    padding: ds.space(6);
+    display: grid;
+    gap: ds.space(4);
+  }
+
+  dt {
+    @include ds.text-style('caption');
+    color: ds.color('text-subtle');
+  }
+
+  dd {
+    margin: 0;
+    font-weight: ds.font-weight('semibold');
+  }
+}

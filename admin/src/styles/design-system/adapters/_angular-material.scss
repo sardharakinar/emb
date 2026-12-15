@@ -1,0 +1,54 @@
+@use '@angular/material' as mat;
+
+@mixin theme {
+  html {
+    @include mat.theme((
+      color: (
+        primary: mat.$azure-palette,
+        tertiary: mat.$orange-palette,
+        theme-type: light,
+      ),
+      typography: (
+        plain-family: var(--font-sans),
+        brand-family: var(--font-heading),
+      ),
+      density: 0,
+    ));
+
+    --mat-sys-primary: var(--color-primary);
+    --mat-sys-on-primary: var(--color-on-primary);
+    --mat-sys-primary-container: var(--color-primary-soft);
+    --mat-sys-on-primary-container: var(--color-primary);
+    --mat-sys-secondary: var(--color-secondary-strong);
+    --mat-sys-on-secondary: var(--color-on-secondary);
+    --mat-sys-secondary-container: var(--color-secondary-soft);
+    --mat-sys-on-secondary-container: var(--color-secondary-strong);
+    --mat-sys-tertiary: var(--color-accent);
+    --mat-sys-on-tertiary: var(--color-on-accent);
+    --mat-sys-tertiary-container: var(--color-accent-soft);
+    --mat-sys-on-tertiary-container: var(--color-on-accent);
+    --mat-sys-error: var(--color-danger);
+    --mat-sys-on-error: var(--color-text-inverse);
+    --mat-sys-error-container: var(--color-danger-soft);
+    --mat-sys-on-error-container: var(--color-danger);
+    --mat-sys-background: var(--color-bg);
+    --mat-sys-on-background: var(--color-text);
+    --mat-sys-surface: var(--color-surface);
+    --mat-sys-surface-container-lowest: var(--color-surface);
+    --mat-sys-surface-container-low: var(--color-surface);
+    --mat-sys-surface-container: var(--color-surface);
+    --mat-sys-surface-container-high: var(--color-surface-muted);
+    --mat-sys-surface-container-highest: var(--color-bg);
+    --mat-sys-on-surface: var(--color-text);
+    --mat-sys-on-surface-variant: var(--color-text-muted);
+    --mat-sys-outline: var(--color-border-strong);
+    --mat-sys-outline-variant: var(--color-border);
+    --mat-sys-inverse-surface: var(--color-surface-inverse);
+    --mat-sys-inverse-on-surface: var(--color-text-inverse);
+    --mat-sys-scrim: var(--color-overlay);
+    --mat-sys-corner-small: var(--radius-sm);
+    --mat-sys-corner-medium: var(--radius-md);
+    --mat-sys-corner-large: var(--radius-lg);
+    --mat-sys-corner-extra-large: var(--radius-xl);
+  }
+}

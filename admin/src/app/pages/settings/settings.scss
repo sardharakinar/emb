@@ -1,0 +1,47 @@
+@use 'design-system' as ds;
+
+.settings {
+  max-width: 960px;
+}
+
+.colours {
+  display: flex;
+  flex-wrap: wrap;
+  gap: ds.space(4);
+}
+
+.colour {
+  display: flex;
+  align-items: flex-start;
+  gap: ds.space(2);
+
+  input[type='color'] {
+    width: 48px;
+    height: 48px;
+    padding: 2px;
+    margin-top: 4px;
+    border: 1px solid ds.color('border');
+    border-radius: ds.radius('md');
+    background: ds.color('surface');
+    cursor: pointer;
+  }
+
+  .mat-mdc-form-field {
+    width: 180px;
+  }
+}
+
+.langs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: ds.space(4);
+  margin-bottom: ds.space(4);
+}
+
+.sticky-actions {
+  position: sticky;
+  bottom: 0;
+  padding: ds.space(3) 0;
+  background: ds.color('bg');
+  border-top: 1px solid ds.color('border');
+}

@@ -1,0 +1,1323 @@
+openapi: 3.0.3
+info:
+  title: Embroidery Jobs API
+  version: 0.9.0
+  description: |
+    REST API for the Embroidery Jobs platform. Every response uses one envelope:
+    `{ "success": true, "data": ..., "meta": ... }` or `{ "success": false, "error": { "code", "message", "details" } }`.
+    Localized names carry `en`, and `hi` / `gu` when translated.
+servers:
+  - url: http://localhost:4000/api/v1
+paths:
+  /health:
+    get:
+      summary: Service and database status
+      responses:
+        '200':
+          description: API and database are up
+          content:
+            application/json:
+              example: { success: true, data: { status: ok, db: connected, uptimeSec: 42 } }
+        '503':
+          description: Database is not connected
+  /categories:
+    get:
+      summary: Active job categories, sorted
+      responses:
+        '200':
+          description: Category list
+          content:
+            application/json:
+              example:
+                success: true
+                data:
+                  - id: 6759a1f0c2b4e8a1d4f00001
+                    slug: aari-work
+                    icon: needle
+                    sortOrder: 6
+                    jobCount: 0
+                    name: { en: Aari Work, hi: आरी वर्क, gu: આરી વર્ક }
+  /locations:
+    get:
+      summary: Child locations of one parent
+      parameters:
+        - { in: query, name: type, required: true, schema: { type: string, enum: [country, state, city, area] } }
+        - { in: query, name: parent, required: false, description: Required unless type is country, schema: { type: string } }
+      responses:
+        '200':
+          description: Location list
+          content:
+            application/json:
+              example:
+                success: true
+                data:
+                  - id: 6759a1f0c2b4e8a1d4f00042
+                    type: area
+                    slug: varachha
+                    parent: 6759a1f0c2b4e8a1d4f00040
+                    sortOrder: 1
+                    name: { en: Varachha, hi: वराछा, gu: વરાછા }
+        '400':
+          description: Missing or invalid query
+          content:
+            application/json:
+              example:
+                success: false
+                error:
+                  code: VALIDATION_ERROR
+                  message: Some fields are invalid
+                  details: [{ source: query, field: parent, message: parent is required unless type is country }]
+  /master-data:
+    get:
+      summary: Skills, software, products or education levels
+      parameters:
+        - { in: query, name: type, required: true, schema: { type: string, enum: [skill, software, product, education] } }
+      responses:
+        '200':
+          description: Master data list
+  /settings/public:
+    get:
+      summary: Public website settings (name, theme colours, SEO, languages)
+      responses:
+        '200':
+          description: Settings
+          content:
+            application/json:
+              example:
+                success: true
+                data:
+                  siteName: Embroidery Jobs
+                  theme: { primary: '#142D4E', secondary: '#0D9488', accent: '#F59E0B' }
+                  languages: { enabled: [en, hi, gu], default: en }
+                  jobExpiryDays: 30
+        '404':
+          description: Settings not seeded yet
+  /jobs:
+    get:
+      summary: Search open jobs (approved and not expired)
+      tags: [Jobs]
+      parameters:
+        - { name: q, in: query, schema: { type: string, maxLength: 80 }, description: Title, company or exact skill slug }
+        - { name: category, in: query, schema: { type: string }, description: Comma list of category slugs (max 10) }
+        - { name: city, in: query, schema: { type: string }, description: City slug }
+        - { name: area, in: query, schema: { type: string }, description: Area slug }
+        - { name: radiusKm, in: query, schema: { type: integer, minimum: 1, maximum: 25 }, description: Needs area. Also includes areas whose map point is within this distance of the chosen area. meta.nearby lists them }
+        - { name: jobType, in: query, schema: { type: string }, description: Comma list of full-time, part-time, work-from-home, freelance, per-design, contract }
+        - { name: experience, in: query, schema: { type: string, enum: [fresher, experienced] } }
+        - { name: minSalary, in: query, schema: { type: integer, minimum: 0 }, description: Monthly jobs only }
+        - { name: product, in: query, schema: { type: string } }
+        - { name: employer, in: query, schema: { type: string }, description: Employer profile id }
+        - { name: verified, in: query, schema: { type: boolean } }
+        - { name: workFromHome, in: query, schema: { type: boolean } }
+        - { name: featured, in: query, schema: { type: boolean } }
+        - { name: sort, in: query, schema: { type: string, enum: [newest, salary], default: newest } }
+        - { name: page, in: query, schema: { type: integer, minimum: 1, maximum: 50, default: 1 } }
+        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 50, default: 20 } }
+      responses:
+        '200':
+          description: Job cards. Never includes phone numbers. Unknown city, area or category slugs give an empty list with null in meta.filters.
+          content:
+            application/json:
+              example:
+                success: true
+                data: [ { id: 6b1f..., slug: computer-embroidery-operator-94fc0b, title: Computer Embroidery Operator, companyName: Shree Laxmi Embroidery, verifiedEmployer: true, city: { slug: surat, name: { en: Surat } }, salary: { min: 14000, max: 18000, paymentType: monthly }, jobType: full-time, isFeatured: true, isOpen: true, postedAt: '2026-12-14T04:05:14Z' } ]
+                meta: { page: 1, limit: 20, total: 23, totalPages: 2, filters: { city: { slug: surat }, area: null, categories: [] } }
+        '400': { description: VALIDATION_ERROR }
+  /jobs/{slug}:
+    get:
+      summary: Job detail (open, expired or closed jobs; drafts and pending return 404)
+      tags: [Jobs]
+      parameters: [ { name: slug, in: path, required: true, schema: { type: string } } ]
+      responses:
+        '200': { description: Job detail with employer summary and up to 3 similar jobs. No phone numbers. }
+        '404': { description: NOT_FOUND }
+  /jobs/{id}/contact:
+    get:
+      summary: Reveal the job's phone and WhatsApp number (logged-in users, logged)
+      tags: [Jobs]
+      security: [{ bearer: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+        - { name: channel, in: query, schema: { type: string, enum: [call, whatsapp], default: call } }
+      responses:
+        '200':
+          description: Numbers
+          content:
+            application/json:
+              example: { success: true, data: { phone: '+917000000001', whatsapp: '+917000000001' } }
+        '401': { description: UNAUTHENTICATED or TOKEN_EXPIRED }
+        '404': { description: NOT_FOUND }
+        '410': { description: JOB_CLOSED }
+        '429': { description: CONTACT_LIMIT (60 per day) or RATE_LIMITED }
+  /designers:
+    get:
+      summary: Search listed designers (featured first)
+      tags: [Designers]
+      parameters:
+        - { name: q, in: query, schema: { type: string, maxLength: 80 } }
+        - { name: category, in: query, schema: { type: string }, description: Comma list of punching, digitizing, sketching, hand-work-design, print-design }
+        - { name: city, in: query, schema: { type: string } }
+        - { name: area, in: query, schema: { type: string } }
+        - { name: software, in: query, schema: { type: string }, description: Comma list of software slugs }
+        - { name: availability, in: query, schema: { type: string, enum: [available, open-to-freelance, not-available] } }
+        - { name: minExperience, in: query, schema: { type: integer, minimum: 0, maximum: 60 } }
+        - { name: ratePer, in: query, schema: { type: string, enum: [design, piece, day, month] } }
+        - { name: featured, in: query, schema: { type: boolean } }
+        - { name: sort, in: query, schema: { type: string, enum: [active, experience], default: active } }
+        - { name: page, in: query, schema: { type: integer, minimum: 1, maximum: 50 } }
+        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 50 } }
+      responses:
+        '200': { description: Designer cards. No phone numbers. }
+        '400': { description: VALIDATION_ERROR }
+  /designers/{id}:
+    get:
+      summary: Designer profile with approved portfolio images
+      tags: [Designers]
+      parameters: [ { name: id, in: path, required: true, schema: { type: string } } ]
+      responses:
+        '200': { description: Designer detail }
+        '404': { description: NOT_FOUND }
+  /designers/{id}/contact:
+    get:
+      summary: Reveal the designer's phone and WhatsApp number (logged-in users, logged)
+      tags: [Designers]
+      security: [{ bearer: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+        - { name: channel, in: query, schema: { type: string, enum: [call, whatsapp], default: call } }
+      responses:
+        '200': { description: '{ phone, whatsapp }' }
+        '401': { description: UNAUTHENTICATED or TOKEN_EXPIRED }
+        '404': { description: NOT_FOUND }
+        '429': { description: CONTACT_LIMIT or RATE_LIMITED }
+  /sitemap:
+    get:
+      summary: Data for the website's XML sitemap (open jobs, listed designers, city and category landing pages)
+      tags: [Sitemap]
+      responses:
+        '200':
+          description: Cached for 10 minutes. Landing pages list cities first, then city + category pairs, most jobs first.
+          content:
+            application/json:
+              example:
+                success: true
+                data:
+                  pageSize: 5000
+                  jobs: { total: 23, pages: 1, lastmod: '2026-12-14T10:45:05.520Z' }
+                  designers: { total: 6, pages: 1, lastmod: '2026-12-14T10:45:03.777Z' }
+                  landings:
+                    - { city: surat, category: null, jobs: 21, lastmod: '2026-12-14T10:45:05.520Z' }
+                    - { city: surat, category: embroidery-machine-operator, jobs: 5, lastmod: '2026-12-14T10:45:05.517Z' }
+  /sitemap/jobs:
+    get:
+      summary: One page (5000) of open job slugs for the sitemap
+      tags: [Sitemap]
+      parameters:
+        - { name: page, in: query, schema: { type: integer, minimum: 1, maximum: 1000, default: 1 } }
+      responses:
+        '200':
+          description: Only approved jobs that have not expired. No contact details.
+          content:
+            application/json:
+              example: { success: true, data: [{ slug: computer-embroidery-operator-1ab865, lastmod: '2026-12-14T10:45:05.520Z' }] }
+        '400': { description: VALIDATION_ERROR }
+  /sitemap/designers:
+    get:
+      summary: One page (5000) of listed designer ids for the sitemap
+      tags: [Sitemap]
+      parameters:
+        - { name: page, in: query, schema: { type: integer, minimum: 1, maximum: 1000, default: 1 } }
+      responses:
+        '200':
+          content:
+            application/json:
+              example: { success: true, data: [{ id: 6b1fc8afd2394b1387d4ddcd, lastmod: '2026-12-14T10:45:03.777Z' }] }
+          description: Only designers with isListed true.
+        '400': { description: VALIDATION_ERROR }
+  /internal/tasks:
+    post:
+      summary: Run the scheduled tasks now (expire jobs, expiry reminders, category counts, job alerts)
+      description: For an outside scheduler such as the GitHub Actions workflow. Only exists when CRON_SECRET is set. Runs one batch at a time.
+      tags: [Internal]
+      parameters:
+        - { name: Authorization, in: header, required: true, schema: { type: string }, example: 'Bearer <CRON_SECRET>' }
+      responses:
+        '200':
+          content:
+            application/json:
+              example: { success: true, data: { warned: 0, expired: 3, alerts: 12 } }
+          description: Counts of what was done
+        '401': { description: UNAUTHENTICATED (wrong or missing secret) }
+        '404': { description: CRON_SECRET is not set on this server }
+        '429': { description: RATE_LIMITED }
+  /auth/otp/request:
+    post:
+      summary: Send a 6-digit login OTP by SMS
+      tags: [Auth]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            example: { mobile: '9876543210' }
+      responses:
+        '200':
+          description: OTP sent. devOtp is only present in development with SMS_PROVIDER=console
+          content:
+            application/json:
+              example: { success: true, data: { mobile: '+9198•••••210', expiresInSec: 300, resendInSec: 60, devOtp: '482913' } }
+        '400': { description: VALIDATION_ERROR }
+        '429': { description: OTP_COOLDOWN (details.retryAfterSec) or OTP_LIMIT }
+        '502': { description: SMS_FAILED }
+  /auth/otp/verify:
+    post:
+      summary: Verify the OTP; logs in, or registers a new number (role required for new numbers)
+      tags: [Auth]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            example: { mobile: '9876543210', otp: '482913', role: worker, preferredLanguage: gu }
+      responses:
+        '200': { description: Existing user logged in. Sets the ej_rt httpOnly refresh cookie }
+        '201':
+          description: New user registered and logged in. Sets the ej_rt httpOnly refresh cookie
+          content:
+            application/json:
+              example:
+                success: true
+                data:
+                  accessToken: eyJhbGciOiJIUzI1NiIs...
+                  tokenType: Bearer
+                  expiresIn: 900
+                  isNewUser: true
+                  user: { id: 6b1d..., mobile: '+919876543210', role: worker, status: active, isVerified: true, preferredLanguage: gu }
+        '400': { description: OTP_INVALID (details.attemptsLeft), OTP_EXPIRED, ROLE_REQUIRED (details.roles) }
+        '403': { description: ACCOUNT_BLOCKED }
+        '429': { description: OTP_TOO_MANY_ATTEMPTS }
+  /auth/refresh:
+    post:
+      summary: New access token from the ej_rt cookie (the cookie is rotated)
+      tags: [Auth]
+      responses:
+        '200': { description: Same body as login }
+        '401': { description: SESSION_EXPIRED }
+        '403': { description: UNTRUSTED_ORIGIN or ACCOUNT_BLOCKED }
+  /auth/logout:
+    post:
+      summary: End this session and clear the cookie
+      tags: [Auth]
+      responses:
+        '200': { description: '{ loggedOut: true }' }
+  /auth/logout-all:
+    post:
+      summary: End every session of the current user
+      tags: [Auth]
+      security: [{ bearer: [] }]
+      responses:
+        '200': { description: '{ loggedOut: true, sessions: 3 }' }
+  /auth/me:
+    get:
+      summary: Current user and which profiles exist
+      tags: [Auth]
+      security: [{ bearer: [] }]
+      responses:
+        '200':
+          description: Current user
+          content:
+            application/json:
+              example: { success: true, data: { user: { id: 6b1d..., role: employer, notifyBy: { whatsapp: false, sms: false } }, profiles: { worker: false, employer: true, designer: false }, notifyChannels: { whatsapp: true, sms: false } } }
+        '401': { description: UNAUTHENTICATED or TOKEN_EXPIRED }
+        '403': { description: ACCOUNT_BLOCKED }
+    patch:
+      summary: Update own preferences
+      tags: [Auth]
+      security: [{ bearer: [] }]
+      requestBody:
+        content:
+          application/json:
+            example: { preferredLanguage: hi, notifyBy: { whatsapp: true } }
+      responses:
+        '200': { description: Updated user. notifyBy turns WhatsApp or SMS copies of notifications on or off }
+  /admin/auth/login:
+    post:
+      summary: Admin login with email and password
+      tags: [Admin auth]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            example: { email: owner@example.com, password: '********' }
+      responses:
+        '200':
+          description: Logged in. Sets the ej_art httpOnly refresh cookie
+          content:
+            application/json:
+              example:
+                success: true
+                data:
+                  accessToken: eyJhbGciOiJIUzI1NiIs...
+                  tokenType: Bearer
+                  expiresIn: 900
+                  admin: { id: 6b1d..., name: Owner, email: owner@example.com, role: super-admin, permissions: [dashboard.view, users.view] }
+        '401': { description: INVALID_CREDENTIALS }
+        '403': { description: ACCOUNT_BLOCKED }
+        '423': { description: ACCOUNT_LOCKED (details.retryAfterSec) }
+  /admin/auth/refresh:
+    post:
+      summary: New admin access token from the ej_art cookie
+      tags: [Admin auth]
+      responses:
+        '200': { description: Same body as login }
+        '401': { description: SESSION_EXPIRED }
+  /admin/auth/logout:
+    post:
+      summary: End this admin session
+      tags: [Admin auth]
+      responses:
+        '200': { description: '{ loggedOut: true }' }
+  /admin/auth/me:
+    get:
+      summary: Current admin with effective permissions
+      tags: [Admin auth]
+      security: [{ bearer: [] }]
+      responses:
+        '200': { description: '{ admin }' }
+        '401': { description: SESSION_EXPIRED }
+  /admin/auth/change-password:
+    post:
+      summary: Change own password; ends all other admin sessions
+      tags: [Admin auth]
+      security: [{ bearer: [] }]
+      requestBody:
+        content:
+          application/json:
+            example: { currentPassword: '********', newPassword: '**********' }
+      responses:
+        '200': { description: '{ passwordChanged: true, accessToken, tokenType, expiresIn }' }
+        '400': { description: INVALID_CREDENTIALS or VALIDATION_ERROR }
+  /me/worker-profile:
+    get:
+      summary: Own worker profile with completeness score (null when not created yet)
+      tags: [Worker]
+      security: [{ bearer: [] }]
+      responses:
+        '200':
+          description: Profile or null
+          content:
+            application/json:
+              example:
+                success: true
+                data:
+                  id: 6b1d...
+                  fullName: Suresh Vaghela
+                  city: { id: 6a01..., name: { en: Surat }, slug: surat }
+                  area: { id: 6a02..., name: { en: Katargam }, slug: katargam }
+                  isFresher: false
+                  experienceYears: 5
+                  skills: [multi-head-machine]
+                  expectedSalary: { min: 18000, max: 24000, paymentType: monthly }
+                  photo: { id: 6c11..., url: 'https://files.example.com/users/.../p.jpg', moderation: pending }
+                  portfolio: []
+                  portfolioLimit: 20
+                  completeness: { percent: 80, missing: [whatsapp, about] }
+                  designer: null
+        '403': { description: FORBIDDEN (not a worker) }
+    put:
+      summary: Create or replace own worker profile
+      tags: [Worker]
+      security: [{ bearer: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            example:
+              fullName: Suresh Vaghela
+              whatsapp: null
+              city: 6a01...
+              area: 6a02...
+              isFresher: false
+              experienceYears: 5
+              categories: [6a10...]
+              skills: [multi-head-machine]
+              software: []
+              expectedSalary: { min: 18000, max: 24000, paymentType: monthly }
+              jobTypes: [full-time]
+              availability: available
+              about: ''
+      responses:
+        '200': { description: Saved profile (same shape as GET) }
+        '201': { description: Profile created }
+        '400': { description: VALIDATION_ERROR (area not in city, max below min, unknown skill) }
+  /me/designer-listing:
+    put:
+      summary: Create or update own public designer listing (needs a worker profile)
+      tags: [Worker]
+      security: [{ bearer: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            example:
+              designCategories: [saree-border]
+              software: [wilcom-e4]
+              products: [saree]
+              rate: { amount: 300, maxAmount: 800, per: design }
+              availability: available
+              headline: Saree border and blouse designs
+              isListed: true
+      responses:
+        '200': { description: Updated profile with designer listing }
+        '409': { description: PROFILE_REQUIRED }
+  /uploads/presign:
+    post:
+      summary: Get a short-lived URL to PUT one image (JPG, PNG or WebP, max 5 MB). Workers send kind profile-photo or portfolio, employers send logo
+      tags: [Uploads]
+      security: [{ bearer: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            example: { kind: portfolio, contentType: image/jpeg, size: 245113 }
+      responses:
+        '200':
+          description: Upload URL and token. PUT the bytes with the same Content-Type within 5 minutes, then confirm within 30 minutes
+          content:
+            application/json:
+              example:
+                success: true
+                data:
+                  uploadUrl: 'https://<account>.r2.cloudflarestorage.com/<bucket>/users/...jpg?X-Amz-...'
+                  method: PUT
+                  headers: { Content-Type: image/jpeg }
+                  uploadToken: eyJrIjoi...abc
+                  expiresInSec: 300
+                  maxBytes: 245113
+        '409': { description: PROFILE_REQUIRED or LIMIT_REACHED (20 work photos) }
+  /uploads/confirm:
+    post:
+      summary: Confirm an uploaded image; the server checks size and file type
+      tags: [Uploads]
+      security: [{ bearer: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            example: { uploadToken: eyJrIjoi...abc, caption: 'Saree border, 12-head', width: 1600, height: 1200 }
+      responses:
+        '201': { description: '{ file: { id, url, caption, moderation: pending }, profile }' }
+        '400': { description: UPLOAD_MISSING, UPLOAD_INVALID or UPLOAD_EXPIRED }
+        '403': { description: Token belongs to another user }
+        '409': { description: Already confirmed, or LIMIT_REACHED }
+  /me/portfolio/{id}:
+    delete:
+      summary: Remove one work photo (or the profile photo)
+      tags: [Worker]
+      security: [{ bearer: [] }]
+      responses:
+        '200': { description: Updated profile }
+        '404': { description: NOT_FOUND }
+  /jobs/{id}/apply:
+    post:
+      summary: Apply to an open job once (max 30 applications a day)
+      tags: [Applications]
+      security: [{ bearer: [] }]
+      requestBody:
+        content:
+          application/json:
+            example: { coverNote: 'I have 5 years on Tajima 12-head machines.' }
+      responses:
+        '201': { description: '{ id, status: applied, appliedAt }' }
+        '404': { description: Job not found or not public }
+        '409': { description: ALREADY_APPLIED or PROFILE_REQUIRED }
+        '410': { description: JOB_CLOSED }
+        '429': { description: APPLY_LIMIT }
+  /me/applications:
+    get:
+      summary: Own applications, newest first
+      tags: [Applications]
+      security: [{ bearer: [] }]
+      parameters:
+        - { name: status, in: query, schema: { type: string, enum: [applied, viewed, shortlisted, rejected, hired, withdrawn] } }
+        - { name: page, in: query, schema: { type: integer, default: 1 } }
+        - { name: limit, in: query, schema: { type: integer, default: 20, maximum: 50 } }
+      responses:
+        '200': { description: 'List of { id, status, coverNote, appliedAt, updatedAt, history, canWithdraw, job } with meta { page, limit, total, totalPages }' }
+  /me/applications/{id}:
+    delete:
+      summary: Withdraw an application (only while applied, viewed or shortlisted)
+      tags: [Applications]
+      security: [{ bearer: [] }]
+      responses:
+        '200': { description: '{ id, status: withdrawn }' }
+        '409': { description: NOT_ALLOWED }
+  /me/saved-jobs:
+    get:
+      summary: Own saved jobs (job is null when it is no longer public)
+      tags: [Saved jobs]
+      security: [{ bearer: [] }]
+      responses:
+        '200': { description: 'List of { jobId, savedAt, job } with meta { page, limit, total, totalPages }' }
+  /me/saved-jobs/{jobId}:
+    put:
+      summary: Save a public job (max 200)
+      tags: [Saved jobs]
+      security: [{ bearer: [] }]
+      responses:
+        '200': { description: '{ jobId, saved: true }' }
+        '409': { description: LIMIT_REACHED }
+    delete:
+      summary: Unsave a job (safe to repeat)
+      tags: [Saved jobs]
+      security: [{ bearer: [] }]
+      responses:
+        '200': { description: '{ jobId, saved: false }' }
+  /me/notifications:
+    get:
+      summary: Own notifications, newest first (kept 180 days)
+      tags: [Notifications]
+      security: [{ bearer: [] }]
+      parameters:
+        - { name: unread, in: query, schema: { type: boolean } }
+        - { name: page, in: query, schema: { type: integer, minimum: 1, maximum: 100, default: 1 } }
+        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 50, default: 20 } }
+      responses:
+        '200':
+          description: The website turns messageKey and params into text in the user's language
+          content:
+            application/json:
+              example:
+                success: true
+                data: [ { id: 6b20..., type: job.alert, messageKey: notifications.jobAlert, params: { jobTitle: Zardosi Karigar, companyName: Shree Hari Embroidery, place: { en: Varachha, gu: વરાછા } }, link: /job/zardosi-karigar-1a2b3c, read: false, readAt: null, createdAt: '2026-12-14T09:00:00Z' } ]
+                meta: { page: 1, limit: 20, total: 1, totalPages: 1, unread: 1 }
+  /me/notifications/unread-count:
+    get:
+      summary: Number of unread notifications (for the header bell)
+      tags: [Notifications]
+      security: [{ bearer: [] }]
+      responses:
+        '200': { description: '{ unread: 3 }' }
+  /me/notifications/read:
+    patch:
+      summary: Mark some or all notifications as read
+      tags: [Notifications]
+      security: [{ bearer: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            examples:
+              some: { value: { ids: [6b20...] } }
+              all: { value: { all: true } }
+      responses:
+        '200': { description: '{ updated: 1, unread: 2 }. Ids of other users are ignored' }
+  /reports:
+    post:
+      summary: Report a job, designer or user (10 per hour)
+      tags: [Reports]
+      security: [{ bearer: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            example: { targetType: job, targetId: 6b1f..., reason: asked-for-money, details: They asked 500 rupees as a joining fee. }
+      responses:
+        '201': { description: '{ id, targetType, targetId, reason, status: open, createdAt }. For targetType user, targetId may be a worker or employer profile id; the account id is stored' }
+        '400': { description: 'VALIDATION_ERROR. reason is one of asked-for-money, fake-job, wrong-information, abusive, spam, stolen-photos, other. other needs details (10+ characters)' }
+        '404': { description: Target not found or not public }
+        '409': { description: ALREADY_REPORTED, or NOT_ALLOWED for your own account or listing }
+  /me/account/delete:
+    post:
+      summary: Delete own account
+      description: Soft-deletes the user and profiles, withdraws applications, closes live jobs, deletes photos, saved jobs, alerts and notifications, ends all sessions and clears the refresh cookie. The mobile number can register again.
+      tags: [Account]
+      security: [{ bearer: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            example: { confirm: DELETE }
+      responses:
+        '200': { description: '{ deleted: true, jobsClosed, applicationsWithdrawn, filesRemoved }' }
+        '400': { description: VALIDATION_ERROR when confirm is not exactly DELETE }
+  /me/job-alerts:
+    get:
+      summary: Own job alerts (workers)
+      tags: [Job alerts]
+      security: [{ bearer: [] }]
+      responses:
+        '200': { description: 'List of { id, category, city, area, jobType, isActive, lastNotifiedAt }. meta.limit is 5' }
+    post:
+      summary: Create a job alert (max 5). Needs a category or a city
+      tags: [Job alerts]
+      security: [{ bearer: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            example: { category: zardosi-work, city: surat, area: varachha, jobType: full-time }
+      responses:
+        '201': { description: The alert }
+        '400': { description: VALIDATION_ERROR (unknown slug, area without city, or nothing chosen) }
+        '409': { description: LIMIT_REACHED, or CONFLICT for the same alert twice }
+  /me/job-alerts/{id}:
+    patch:
+      summary: Pause or turn on an alert
+      tags: [Job alerts]
+      security: [{ bearer: [] }]
+      requestBody:
+        content:
+          application/json:
+            example: { isActive: false }
+      responses:
+        '200': { description: The alert }
+        '404': { description: Not your alert }
+    delete:
+      summary: Delete an alert
+      tags: [Job alerts]
+      security: [{ bearer: [] }]
+      responses:
+        '200': { description: '{ id, deleted: true }' }
+  /me/job-state/{jobId}:
+    get:
+      summary: Whether the worker has a profile, saved this job, and the application status
+      tags: [Applications]
+      security: [{ bearer: [] }]
+      responses:
+        '200':
+          description: State for the job detail page
+          content:
+            application/json:
+              example: { success: true, data: { hasProfile: true, saved: false, application: { id: 6d01..., status: applied, appliedAt: '2026-12-14T10:00:00.000Z' } } }
+  /me/employer-profile:
+    get:
+      summary: Own company profile with completeness and verification status (null when not created yet)
+      tags: [Employer]
+      security: [{ bearer: [] }]
+      responses:
+        '200':
+          description: Company profile or null
+          content:
+            application/json:
+              example:
+                success: true
+                data:
+                  id: 6c01...
+                  companyName: Shree Ganesh Embroidery
+                  ownerName: Mahesh Desai
+                  gstNumber: null
+                  city: { id: 6a01..., slug: surat, name: { en: Surat } }
+                  area: { id: 6a02..., slug: katargam, name: { en: Katargam } }
+                  machineCount: 12
+                  products: [saree]
+                  logo: { id: 6c11..., url: 'https://files.example.com/users/.../logo/x.jpg', moderation: pending }
+                  verification: { status: none, note: null, reviewedAt: null }
+                  isVerified: false
+                  completeness: { percent: 78, missing: [address, about] }
+        '403': { description: FORBIDDEN (not an employer) }
+    put:
+      summary: Create (201) or replace (200) own company profile
+      description: Changing the company name or GST number of a verified or pending company resets verification. A new name is copied to all of the company's jobs.
+      tags: [Employer]
+      security: [{ bearer: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            example: { companyName: Shree Ganesh Embroidery, ownerName: Mahesh Desai, gstNumber: null, address: 'Plot 12, Hirabaug', city: 6a01..., area: 6a02..., machineCount: 12, products: [saree], about: null }
+      responses:
+        '200': { description: Saved profile }
+        '201': { description: Profile created }
+        '400': { description: VALIDATION_ERROR (bad GST number, area not in city, unknown product) }
+  /me/employer-profile/logo:
+    delete:
+      summary: Remove the company logo
+      tags: [Employer]
+      security: [{ bearer: [] }]
+      responses:
+        '200': { description: Updated profile }
+        '404': { description: No logo }
+  /me/verification:
+    post:
+      summary: Ask for the verified badge (needs a GST number)
+      tags: [Employer]
+      security: [{ bearer: [] }]
+      requestBody:
+        content:
+          application/json:
+            example: { gstNumber: 24AAACS1234A1Z5 }
+      responses:
+        '200': { description: 'Profile with verification.status: pending' }
+        '400': { description: VALIDATION_ERROR (no GST number) }
+        '409': { description: NOT_ALLOWED (already pending or verified) or PROFILE_REQUIRED }
+  /me/jobs:
+    get:
+      summary: Own jobs, last changed first, with counts per status
+      tags: [Employer jobs]
+      security: [{ bearer: [] }]
+      parameters:
+        - { name: status, in: query, schema: { type: string, enum: [active, draft, pending, approved, rejected, expired, closed] } }
+        - { name: page, in: query, schema: { type: integer, default: 1 } }
+        - { name: limit, in: query, schema: { type: integer, default: 20, maximum: 50 } }
+      responses:
+        '200':
+          description: Job list
+          content:
+            application/json:
+              example:
+                success: true
+                data:
+                  - id: 6d01...
+                    slug: multi-head-machine-operator-a1b2c3
+                    title: Multi-head Machine Operator
+                    status: approved
+                    counts: { views: 40, applications: 3, contacts: 5, newApplications: 1 }
+                    expiresAt: '2027-01-13T10:00:00.000Z'
+                    canEdit: true
+                    canSubmit: false
+                    canClose: true
+                    canRenew: true
+                meta: { page: 1, limit: 20, total: 1, totalPages: 1, counts: { draft: 0, pending: 0, approved: 1, rejected: 0, expired: 0, closed: 0, active: 1, all: 1 } }
+    post:
+      summary: Create a job as a draft
+      tags: [Employer jobs]
+      security: [{ bearer: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            example:
+              title: Multi-head Machine Operator
+              category: 6a10...
+              city: 6a01...
+              area: 6a02...
+              address: null
+              salary: { min: 16000, max: 22000, paymentType: monthly, negotiable: false }
+              experience: { min: 1, max: 5, fresherAllowed: false }
+              education: 10th-pass
+              jobType: full-time
+              workFromHome: false
+              vacancies: 2
+              skills: [multi-head-machine]
+              products: [saree]
+              description: Run a 12-head Tajima machine on day shift.
+              contactNumber: '98250 22222'
+              whatsappNumber: null
+              deadline: '2027-01-05'
+      responses:
+        '201': { description: 'Job detail with status: draft' }
+        '400': { description: VALIDATION_ERROR (no salary and not negotiable, max below min, past deadline, unknown skill) }
+        '409': { description: PROFILE_REQUIRED }
+  /me/jobs/{id}:
+    get:
+      summary: One own job with every field, for the edit form
+      tags: [Employer jobs]
+      security: [{ bearer: [] }]
+      responses:
+        '200': { description: Job detail }
+        '404': { description: Not found or another employer's job }
+    put:
+      summary: Replace an own job (draft, pending, rejected or live)
+      description: On a live job, changing title, category, place, address, salary, description, phone numbers or job type sends it back to pending, unless the employer is verified and auto-approval is on.
+      tags: [Employer jobs]
+      security: [{ bearer: [] }]
+      responses:
+        '200': { description: 'Job detail; meta.sentForReview tells if it went back for review' }
+        '409': { description: NOT_ALLOWED (expired or closed, renew first) or DUPLICATE_JOB }
+    delete:
+      summary: Delete an own job
+      tags: [Employer jobs]
+      security: [{ bearer: [] }]
+      responses:
+        '200': { description: '{ id, deleted: true }' }
+  /me/jobs/{id}/submit:
+    post:
+      summary: Send a draft or rejected job for review (verified employers go live straight away)
+      tags: [Employer jobs]
+      security: [{ bearer: [] }]
+      responses:
+        '200': { description: 'Job detail with status pending or approved' }
+        '409': { description: NOT_ALLOWED or DUPLICATE_JOB (details.jobId is the live copy) }
+  /me/jobs/{id}/close:
+    post:
+      summary: Close a live or pending job
+      tags: [Employer jobs]
+      security: [{ bearer: [] }]
+      responses:
+        '200': { description: 'Job detail with status: closed' }
+        '409': { description: NOT_ALLOWED }
+  /me/jobs/{id}/renew:
+    post:
+      summary: Make a previously approved job live again for the expiry period (or until its deadline)
+      tags: [Employer jobs]
+      security: [{ bearer: [] }]
+      responses:
+        '200': { description: 'Job detail with status approved and a new expiresAt' }
+        '409': { description: NOT_ALLOWED (never approved) or DUPLICATE_JOB }
+  /me/jobs/{id}/applications:
+    get:
+      summary: Applications for an own job (withdrawn ones are hidden)
+      tags: [Employer applications]
+      security: [{ bearer: [] }]
+      parameters:
+        - { name: status, in: query, schema: { type: string, enum: [applied, viewed, shortlisted, rejected, hired] } }
+      responses:
+        '200':
+          description: 'Candidates without phone numbers; meta has counts per status and the job'
+          content:
+            application/json:
+              example:
+                success: true
+                data:
+                  - id: 6e01...
+                    status: applied
+                    coverNote: Can join from Monday
+                    appliedAt: '2026-12-14T10:00:00.000Z'
+                    candidate: { id: 6f01..., fullName: Kishan Rathod, experienceYears: 3, isFresher: false, city: { slug: surat }, expectedSalary: { min: 18000, max: 20000, paymentType: monthly }, hasWhatsapp: true }
+                meta: { page: 1, limit: 20, total: 1, totalPages: 1, counts: { all: 1, applied: 1, viewed: 0, shortlisted: 0, hired: 0, rejected: 0 }, job: { id: 6d01..., title: Multi-head Machine Operator } }
+  /me/applications/{id}/status:
+    patch:
+      summary: Change an application's status; the worker is notified (except for viewed)
+      tags: [Employer applications]
+      security: [{ bearer: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            example: { status: shortlisted }
+      responses:
+        '200': { description: Updated application }
+        '409': { description: NOT_ALLOWED (withdrawn by the worker) }
+  /me/applications/{id}/contact:
+    get:
+      summary: Candidate's phone and WhatsApp number; logged, max 60 reveals a day; marks a new application as viewed
+      tags: [Employer applications]
+      security: [{ bearer: [] }]
+      parameters:
+        - { name: channel, in: query, schema: { type: string, enum: [call, whatsapp], default: call } }
+      responses:
+        '200': { description: '{ phone, whatsapp, status }' }
+        '429': { description: CONTACT_LIMIT }
+  /admin/dashboard:
+    get:
+      summary: Counts, work queues, 14 day sign-up trend, latest users and jobs
+      tags: [Admin]
+      security: [{ bearer: [] }]
+      x-permission: dashboard.view
+      responses:
+        '200': { description: '{ users, profiles, jobs, queues: { pendingJobs, pendingFiles, pendingVerifications, openReports }, applicationsLast14Days, signupTrend[], recentUsers[], recentJobs[] }' }
+  /admin/users:
+    get:
+      summary: List users. q with 4+ digits searches mobile, otherwise names and company names
+      tags: [Admin]
+      security: [{ bearer: [] }]
+      x-permission: users.view
+      parameters:
+        - { name: q, in: query, schema: { type: string } }
+        - { name: role, in: query, schema: { type: string, enum: [worker, employer] } }
+        - { name: status, in: query, schema: { type: string, enum: [active, blocked] } }
+        - { name: page, in: query, schema: { type: integer, default: 1 } }
+        - { name: limit, in: query, schema: { type: integer, default: 20, maximum: 100 } }
+      responses:
+        '200': { description: '[{ id, mobile, role, status, name, hasProfile, verified, verification, createdAt, lastLoginAt }] with meta' }
+  /admin/users/{id}:
+    get:
+      summary: User detail with worker, designer or company profile and activity counts
+      tags: [Admin]
+      security: [{ bearer: [] }]
+      x-permission: users.view
+      responses:
+        '200': { description: 'User row plus counts and worker/designer or employer' }
+        '404': { description: NOT_FOUND }
+  /admin/users/{id}/status:
+    patch:
+      summary: Block or unblock. Blocking ends all sessions and closes the employer's live and pending jobs
+      tags: [Admin]
+      security: [{ bearer: [] }]
+      x-permission: users.block
+      requestBody:
+        content:
+          application/json:
+            example: { status: blocked, reason: Asked workers for money }
+      responses:
+        '200': { description: Updated user detail }
+  /admin/users/{id}/verify:
+    patch:
+      summary: Verify a worker (badge, also on the designer profile) or a company (notifies the employer)
+      tags: [Admin]
+      security: [{ bearer: [] }]
+      x-permission: users.verify
+      requestBody:
+        content:
+          application/json:
+            example: { verified: true, note: GST checked }
+      responses:
+        '200': { description: Updated user detail }
+        '409': { description: The user has no profile yet }
+  /admin/jobs:
+    get:
+      summary: List jobs. status=approved means live, status=expired includes approved jobs past expiry. Pending jobs sort by submittedAt
+      tags: [Admin]
+      security: [{ bearer: [] }]
+      x-permission: jobs.view
+      parameters:
+        - { name: q, in: query, schema: { type: string } }
+        - { name: status, in: query, schema: { type: string, enum: [draft, pending, approved, rejected, expired, closed] } }
+        - { name: city, in: query, schema: { type: string } }
+        - { name: category, in: query, schema: { type: string } }
+        - { name: employer, in: query, schema: { type: string } }
+        - { name: featured, in: query, schema: { type: boolean } }
+        - { name: sort, in: query, schema: { type: string, enum: [newest, oldest] } }
+        - { name: page, in: query, schema: { type: integer } }
+        - { name: limit, in: query, schema: { type: integer } }
+      responses:
+        '200': { description: 'Job rows with employer { companyName, verified, mobile, userStatus } and meta' }
+  /admin/jobs/{id}:
+    get:
+      summary: Job detail including description, contacts and application count
+      tags: [Admin]
+      security: [{ bearer: [] }]
+      x-permission: jobs.view
+      responses:
+        '200': { description: Job detail }
+        '404': { description: NOT_FOUND }
+    put:
+      summary: Edit a job with the same body as PUT /me/jobs/{id}. Status does not change
+      tags: [Admin]
+      security: [{ bearer: [] }]
+      x-permission: jobs.edit
+      responses:
+        '200': { description: Job detail }
+        '400': { description: VALIDATION_ERROR }
+    delete:
+      summary: Soft-delete a job (spam or illegal posts)
+      tags: [Admin]
+      security: [{ bearer: [] }]
+      x-permission: jobs.delete
+      responses:
+        '200': { description: '{ id, deleted: true }' }
+  /admin/jobs/{id}/approve:
+    post:
+      summary: Approve a pending or rejected job, set its expiry and notify the employer
+      tags: [Admin]
+      security: [{ bearer: [] }]
+      x-permission: jobs.approve
+      responses:
+        '200': { description: Job detail }
+        '409': { description: NOT_ALLOWED for other states }
+  /admin/jobs/{id}/reject:
+    post:
+      summary: Reject a pending or live job with a reason the employer sees
+      tags: [Admin]
+      security: [{ bearer: [] }]
+      x-permission: jobs.approve
+      requestBody:
+        content:
+          application/json:
+            example: { reason: Salary is missing. Please add the monthly salary. }
+      responses:
+        '200': { description: Job detail }
+  /admin/jobs/{id}/feature:
+    post:
+      summary: Feature a live job for 1 to 90 days, or stop featuring
+      tags: [Admin]
+      security: [{ bearer: [] }]
+      x-permission: jobs.feature
+      requestBody:
+        content:
+          application/json:
+            example: { featured: true, days: 7 }
+      responses:
+        '200': { description: Job detail }
+        '409': { description: Only live jobs can be featured }
+  /admin/jobs/{id}/close:
+    post:
+      summary: Close a pending or live job
+      tags: [Admin]
+      security: [{ bearer: [] }]
+      x-permission: jobs.edit
+      responses:
+        '200': { description: Job detail }
+  /admin/designers:
+    get:
+      summary: List designer profiles with pending image counts
+      tags: [Admin]
+      security: [{ bearer: [] }]
+      x-permission: designers.view
+      parameters:
+        - { name: q, in: query, schema: { type: string } }
+        - { name: listed, in: query, schema: { type: boolean } }
+        - { name: verified, in: query, schema: { type: boolean } }
+        - { name: featured, in: query, schema: { type: boolean } }
+      responses:
+        '200': { description: Designer rows with meta }
+  /admin/designers/{id}:
+    patch:
+      summary: Verify, hide or show, and feature a designer
+      tags: [Admin]
+      security: [{ bearer: [] }]
+      x-permission: designers.verify
+      requestBody:
+        content:
+          application/json:
+            example: { isVerified: true, isListed: true, featured: true, featuredDays: 7 }
+      responses:
+        '200': { description: Designer row }
+  /admin/files:
+    get:
+      summary: Image review queue (oldest first when pending) with owner and pending counts per kind
+      tags: [Admin]
+      security: [{ bearer: [] }]
+      x-permission: portfolio.moderate
+      parameters:
+        - { name: moderation, in: query, schema: { type: string, enum: [pending, approved, removed], default: pending } }
+        - { name: kind, in: query, schema: { type: string, enum: [profile-photo, portfolio, logo, document] } }
+      responses:
+        '200': { description: 'Files with owner, meta.pendingByKind' }
+  /admin/files/{id}:
+    patch:
+      summary: Approve or remove an image. Removing detaches it, soft-deletes it and deletes the stored object
+      tags: [Admin]
+      security: [{ bearer: [] }]
+      x-permission: portfolio.moderate
+      requestBody:
+        content:
+          application/json:
+            example: { moderation: removed }
+      responses:
+        '200': { description: '{ id, moderation }' }
+  /admin/categories:
+    get:
+      summary: All job categories, including turned off ones
+      tags: [Admin]
+      security: [{ bearer: [] }]
+      x-permission: categories.manage
+      responses:
+        '200': { description: Category list }
+    post:
+      summary: Create a category
+      tags: [Admin]
+      security: [{ bearer: [] }]
+      x-permission: categories.manage
+      requestBody:
+        content:
+          application/json:
+            example: { name: { en: Sequins Work, hi: सीक्विन वर्क, gu: null }, slug: sequins-work, icon: null, sortOrder: 50, isActive: true }
+      responses:
+        '201': { description: Category }
+        '409': { description: Slug already used }
+  /admin/categories/{id}:
+    put:
+      summary: Update names, order, icon and on/off. The slug cannot change
+      tags: [Admin]
+      security: [{ bearer: [] }]
+      x-permission: categories.manage
+      responses:
+        '200': { description: Category }
+    delete:
+      summary: Delete a category that no job or worker uses
+      tags: [Admin]
+      security: [{ bearer: [] }]
+      x-permission: categories.manage
+      responses:
+        '200': { description: '{ id, deleted: true }' }
+        '409': { description: 'NOT_ALLOWED with details.count when in use' }
+  /admin/locations:
+    get:
+      summary: List places by type and parent with child counts
+      tags: [Admin]
+      security: [{ bearer: [] }]
+      x-permission: locations.manage
+      parameters:
+        - { name: type, in: query, schema: { type: string, enum: [country, state, city, area] } }
+        - { name: parent, in: query, schema: { type: string } }
+        - { name: q, in: query, schema: { type: string } }
+      responses:
+        '200': { description: Location list with meta }
+    post:
+      summary: Create a place under a parent
+      tags: [Admin]
+      security: [{ bearer: [] }]
+      x-permission: locations.manage
+      requestBody:
+        content:
+          application/json:
+            example: { type: area, parent: '<surat id>', name: { en: Pandesara }, slug: pandesara, sortOrder: 0, isActive: true }
+      responses:
+        '201': { description: Location }
+  /admin/locations/{id}:
+    put:
+      summary: Update names, order and on/off. Type, parent and slug cannot change
+      tags: [Admin]
+      security: [{ bearer: [] }]
+      x-permission: locations.manage
+      responses:
+        '200': { description: Location }
+    delete:
+      summary: Delete a place with no children that nothing uses
+      tags: [Admin]
+      security: [{ bearer: [] }]
+      x-permission: locations.manage
+      responses:
+        '200': { description: '{ id, deleted: true }' }
+        '409': { description: NOT_ALLOWED }
+  /admin/master-data:
+    get:
+      summary: Skills, software, products and education levels
+      tags: [Admin]
+      security: [{ bearer: [] }]
+      x-permission: master-data.manage
+      parameters:
+        - { name: type, in: query, schema: { type: string, enum: [skill, software, product, education] } }
+      responses:
+        '200': { description: Item list }
+    post:
+      summary: Create an item
+      tags: [Admin]
+      security: [{ bearer: [] }]
+      x-permission: master-data.manage
+      requestBody:
+        content:
+          application/json:
+            example: { type: product, name: { en: Bridal Dupatta, gu: દુલ્હન દુપટ્ટો }, slug: bridal-dupatta }
+      responses:
+        '201': { description: Item }
+  /admin/master-data/{id}:
+    put:
+      summary: Update names, order and on/off. Type and slug cannot change
+      tags: [Admin]
+      security: [{ bearer: [] }]
+      x-permission: master-data.manage
+      responses:
+        '200': { description: Item }
+    delete:
+      summary: Delete an item that no job or profile uses
+      tags: [Admin]
+      security: [{ bearer: [] }]
+      x-permission: master-data.manage
+      responses:
+        '200': { description: '{ id, deleted: true }' }
+        '409': { description: NOT_ALLOWED }
+  /admin/reports:
+    get:
+      summary: List reports with a summary of the reported item and counts per status
+      tags: [Admin]
+      security: [{ bearer: [] }]
+      x-permission: reports.view
+      parameters:
+        - { name: status, in: query, schema: { type: string, enum: [open, investigating, actioned, dismissed] } }
+        - { name: targetType, in: query, schema: { type: string, enum: [job, user, designer] } }
+      responses:
+        '200': { description: 'Reports with meta.counts' }
+  /admin/reports/{id}:
+    get:
+      summary: Report detail with otherReportsOnTarget
+      tags: [Admin]
+      security: [{ bearer: [] }]
+      x-permission: reports.view
+      responses:
+        '200': { description: Report }
+    patch:
+      summary: Set status and note. removeContent rejects the job or hides the designer. blockUser blocks the owner
+      tags: [Admin]
+      security: [{ bearer: [] }]
+      x-permission: reports.action
+      requestBody:
+        content:
+          application/json:
+            example: { status: actioned, action: Confirmed by two workers, removeContent: true, blockUser: false }
+      responses:
+        '200': { description: 'Report; action lists the steps taken, e.g. "Confirmed by two workers; job rejected"' }
+        '409': { description: User reports have no content to remove }
+  /admin/settings:
+    get:
+      summary: Website settings
+      tags: [Admin]
+      security: [{ bearer: [] }]
+      x-permission: settings.manage
+      responses:
+        '200': { description: Settings }
+    put:
+      summary: Replace website settings. The default language must be enabled
+      tags: [Admin]
+      security: [{ bearer: [] }]
+      x-permission: settings.manage
+      requestBody:
+        content:
+          application/json:
+            example:
+              siteName: Embroidery Jobs
+              logoUrl: null
+              theme: { primary: '#142D4E', secondary: '#0D9488', accent: '#F59E0B' }
+              contact: { phone: '98250 00000', email: help@example.com, whatsapp: null, address: Surat }
+              seo: { title: Embroidery jobs in Surat, description: null, ogImageUrl: null }
+              languages: { enabled: [en, hi, gu], default: gu }
+              jobExpiryDays: 30
+              autoApproveVerifiedEmployers: false
+      responses:
+        '200': { description: Settings }
+  /admin/admins:
+    get:
+      summary: List admins with effective and extra permissions
+      tags: [Admin]
+      security: [{ bearer: [] }]
+      x-permission: admins.manage
+      responses:
+        '200': { description: Admin list }
+    post:
+      summary: Create an admin. permissions are extra permissions on top of the role
+      tags: [Admin]
+      security: [{ bearer: [] }]
+      x-permission: admins.manage
+      requestBody:
+        content:
+          application/json:
+            example: { name: Meera, email: meera@example.com, role: moderator, permissions: [audit.view], password: '**********' }
+      responses:
+        '201': { description: Admin }
+        '409': { description: Email already used }
+  /admin/admins/{id}:
+    patch:
+      summary: Change name, role, extra permissions or status. You cannot change your own role or block yourself. One active super admin must remain
+      tags: [Admin]
+      security: [{ bearer: [] }]
+      x-permission: admins.manage
+      requestBody:
+        content:
+          application/json:
+            example: { role: support, status: active, permissions: [] }
+      responses:
+        '200': { description: Admin }
+        '409': { description: NOT_ALLOWED }
+  /admin/admins/{id}/password:
+    post:
+      summary: Set a new password for another admin and end their sessions
+      tags: [Admin]
+      security: [{ bearer: [] }]
+      x-permission: admins.manage
+      requestBody:
+        content:
+          application/json:
+            example: { password: '**********' }
+      responses:
+        '200': { description: Admin }
+  /admin/audit-logs:
+    get:
+      summary: Admin actions, newest first, with before and after values
+      tags: [Admin]
+      security: [{ bearer: [] }]
+      x-permission: audit.view
+      parameters:
+        - { name: actor, in: query, schema: { type: string } }
+        - { name: action, in: query, schema: { type: string } }
+        - { name: entity, in: query, schema: { type: string } }
+        - { name: entityId, in: query, schema: { type: string } }
+        - { name: from, in: query, schema: { type: string, format: date-time } }
+        - { name: to, in: query, schema: { type: string, format: date-time } }
+      responses:
+        '200': { description: 'Entries with meta.actions (all distinct action names)' }
+components:
+  securitySchemes:
+    bearer:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT

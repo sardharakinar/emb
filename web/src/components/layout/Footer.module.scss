@@ -1,0 +1,92 @@
+@use 'design-system' as ds;
+
+.footer {
+  background: ds.color('surface-inverse');
+  color: ds.color('text-inverse-muted');
+  margin-top: auto;
+}
+
+.top {
+  @include ds.container;
+  display: flex;
+  flex-wrap: wrap;
+  gap: ds.space(10);
+  padding-block: ds.space(12) ds.space(8);
+}
+
+.brand {
+  flex: 2 1 260px;
+  display: flex;
+  flex-direction: column;
+  gap: ds.space(3);
+
+  strong {
+    color: ds.color('text-inverse');
+    font-size: ds.font-size('lg');
+    font-weight: ds.font-weight('extrabold');
+  }
+
+  p {
+    max-width: 320px;
+    font-size: ds.font-size('sm');
+  }
+}
+
+.col {
+  flex: 1 1 150px;
+  display: flex;
+  flex-direction: column;
+  gap: ds.space(3);
+  font-size: ds.font-size('sm');
+
+  p {
+    color: ds.color('text-inverse');
+    font-weight: ds.font-weight('semibold');
+  }
+
+  a {
+    color: ds.color('text-inverse-muted');
+
+    &:hover {
+      color: ds.color('text-inverse');
+    }
+  }
+}
+
+.cities {
+  @include ds.container;
+  display: flex;
+  flex-direction: column;
+  gap: ds.space(3);
+  padding-bottom: ds.space(8);
+  font-size: ds.font-size('sm');
+
+  p {
+    color: ds.color('text-inverse');
+    font-weight: ds.font-weight('semibold');
+  }
+
+  ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: ds.space(2) ds.space(6);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  a {
+    color: ds.color('text-inverse-muted');
+
+    &:hover {
+      color: ds.color('text-inverse');
+    }
+  }
+}
+
+.bottom {
+  @include ds.container;
+  border-top: 1px solid color-mix(in srgb, var(--color-text-inverse) 12%, transparent);
+  padding-block: ds.space(5) ds.space(6);
+  font-size: ds.font-size('xs');
+}

@@ -1,0 +1,39 @@
+@use 'design-system' as ds;
+
+.title {
+  height: 40px;
+  width: min(420px, 80%);
+  margin-bottom: ds.space(6);
+}
+
+.layout {
+  display: grid;
+  gap: ds.space(6);
+
+  @include ds.media-up('lg') {
+    grid-template-columns: 280px 1fr;
+  }
+}
+
+.side {
+  height: 420px;
+  display: none;
+
+  @include ds.media-up('lg') {
+    display: block;
+  }
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: ds.space(4);
+}
+
+.item {
+  height: 140px;
+}
+
+.block {
+  height: 320px;
+}

@@ -1,0 +1,133 @@
+@use 'design-system' as ds;
+
+:host {
+  display: block;
+  height: 100vh;
+}
+
+.shell {
+  height: 100%;
+}
+
+.shell__nav {
+  width: ds.layout('sidebar-width');
+  background: ds.color('surface-inverse');
+  color: ds.color('text-inverse');
+  border-right: 0;
+  --mat-list-list-item-label-text-color: var(--color-text-inverse-muted);
+  --mat-list-list-item-leading-icon-color: var(--color-text-inverse-muted);
+  --mat-list-list-item-hover-label-text-color: var(--color-text-inverse);
+  --mat-list-list-item-focus-label-text-color: var(--color-text-inverse);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: ds.space(3);
+  padding: ds.space(5) ds.space(5) ds.space(4);
+}
+
+.brand__mark {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: ds.radius('md');
+  background: ds.color('secondary');
+  color: ds.color('on-secondary');
+  font-weight: ds.font-weight('bold');
+}
+
+.brand__text {
+  display: flex;
+  flex-direction: column;
+
+  strong {
+    color: ds.color('text-inverse');
+    @include ds.text-style('label');
+  }
+
+  small {
+    color: ds.color('text-inverse-muted');
+    @include ds.text-style('caption');
+  }
+}
+
+.nav-group {
+  margin: ds.space(4) ds.space(5) ds.space(1);
+  color: ds.color('text-inverse-muted');
+  @include ds.text-style('overline');
+}
+
+mat-nav-list {
+  padding: 0 ds.space(3);
+}
+
+a[mat-list-item] {
+  border-radius: ds.radius('md');
+  margin-bottom: 2px;
+
+  &.is-active {
+    background: color-mix(in srgb, var(--color-secondary) 22%, transparent);
+    --mat-list-list-item-label-text-color: var(--color-text-inverse);
+    --mat-list-list-item-leading-icon-color: var(--color-text-inverse);
+  }
+}
+
+.shell__body {
+  display: flex;
+  flex-direction: column;
+  background: ds.color('bg');
+}
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: ds.color('surface');
+  border-bottom: 1px solid ds.color('border');
+  height: ds.layout('header-height');
+}
+
+.topbar__spacer {
+  flex: 1;
+}
+
+.topbar__user {
+  height: auto;
+  padding-block: ds.space(1);
+}
+
+.topbar__who {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  margin-inline: ds.space(2);
+  line-height: 1.2;
+
+  small {
+    color: ds.color('text-muted');
+    @include ds.text-style('caption');
+  }
+
+  @include ds.media-down('sm') {
+    display: none;
+  }
+}
+
+.avatar {
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: ds.radius('circle');
+  background: ds.color('primary');
+  color: ds.color('on-primary');
+  font-weight: ds.font-weight('bold');
+}
+
+.page {
+  flex: 1;
+  padding: ds.space(6) ds.layout('gutter') ds.space(12);
+  outline: none;
+}

@@ -1,0 +1,71 @@
+@use 'sass:map';
+@use 'tokens' as t;
+
+@function -token($map, $key, $prefix) {
+  @if not map.has-key($map, $key) {
+    @error 'Unknown #{$prefix} token "#{$key}". Available: #{map.keys($map)}';
+  }
+  @return var(--#{$prefix}-#{$key});
+}
+
+@function color($key) {
+  @return -token(map.merge(t.$colors, t.$derived-colors), $key, 'color');
+}
+
+@function font($key) {
+  @return -token(t.$font-families, $key, 'font');
+}
+
+@function font-size($key) {
+  @return -token(t.$font-sizes, $key, 'font-size');
+}
+
+@function font-weight($key) {
+  @return -token(t.$font-weights, $key, 'font-weight');
+}
+
+@function line-height($key) {
+  @return -token(t.$line-heights, $key, 'line-height');
+}
+
+@function space($key) {
+  @return -token(t.$spacing, '#{$key}', 'space');
+}
+
+@function radius($key) {
+  @return -token(t.$radius, $key, 'radius');
+}
+
+@function shadow($key) {
+  @return -token(t.$shadows, $key, 'shadow');
+}
+
+@function z($key) {
+  @return -token(t.$z-index, $key, 'z');
+}
+
+@function duration($key) {
+  @return -token(t.$durations, $key, 'duration');
+}
+
+@function ease($key) {
+  @return -token(t.$easings, $key, 'ease');
+}
+
+@function layout($key) {
+  @return -token(t.$layout, $key, 'layout');
+}
+
+@function status($key, $part: 'fg') {
+  @if not map.has-key(t.$statuses, $key) {
+    @error 'Unknown status "#{$key}". Available: #{map.keys(t.$statuses)}';
+  }
+  @return var(--status-#{$key}-#{$part});
+}
+
+@function breakpoint($key) {
+  @if not map.has-key(t.$breakpoints, $key) {
+    @error 'Unknown breakpoint "#{$key}". Available: #{map.keys(t.$breakpoints)}';
+  }
+  @return map.get(t.$breakpoints, $key);
+}

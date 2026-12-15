@@ -1,0 +1,15 @@
+module.exports = [
+  { slug: 'embroidery-designer', icon: 'palette', name: { en: 'Embroidery Designer', hi: 'कढ़ाई डिज़ाइनर', gu: 'ભરતકામ ડિઝાઇનર' } },
+  { slug: 'punching-designer', icon: 'pen-tool', name: { en: 'Punching Designer', hi: 'पंचिंग डिज़ाइनर', gu: 'પંચિંગ ડિઝાઇનર' } },
+  { slug: 'embroidery-machine-operator', icon: 'settings', name: { en: 'Embroidery Machine Operator', hi: 'कढ़ाई मशीन ऑपरेटर', gu: 'ભરતકામ મશીન ઓપરેટર' } },
+  { slug: 'computer-embroidery-operator', icon: 'monitor', name: { en: 'Computer Embroidery Operator', hi: 'कंप्यूटर कढ़ाई ऑपरेटर', gu: 'કમ્પ્યુટર ભરતકામ ઓપરેટર' } },
+  { slug: 'hand-embroidery-worker', icon: 'hand', name: { en: 'Hand Embroidery Worker', hi: 'हाथ कढ़ाई कारीगर', gu: 'હાથ ભરતકામ કારીગર' } },
+  { slug: 'aari-work', icon: 'needle', name: { en: 'Aari Work', hi: 'आरी वर्क', gu: 'આરી વર્ક' } },
+  { slug: 'zardosi-work', icon: 'sparkles', name: { en: 'Zardosi Work', hi: 'ज़रदोज़ी वर्क', gu: 'જરદોસી વર્ક' } },
+  { slug: 'sequence-work', icon: 'circle-dot', name: { en: 'Sequence Work', hi: 'सीक्वेंस वर्क', gu: 'સિક્વન્સ વર્ક' } },
+  { slug: 'sketcher', icon: 'pencil', name: { en: 'Sketcher', hi: 'स्केचर', gu: 'સ્કેચર' } },
+  { slug: 'embroidery-supervisor', icon: 'clipboard-check', name: { en: 'Embroidery Supervisor', hi: 'कढ़ाई सुपरवाइज़र', gu: 'ભરતકામ સુપરવાઇઝર' } },
+  { slug: 'embroidery-helper', icon: 'users', name: { en: 'Embroidery Helper', hi: 'कढ़ाई हेल्पर', gu: 'ભરતકામ હેલ્પર' } },
+  { slug: 'production-manager', icon: 'factory', name: { en: 'Production Manager', hi: 'प्रोडक्शन मैनेजर', gu: 'પ્રોડક્શન મેનેજર' } },
+  { slug: 'embroidery-digitizer', icon: 'cpu', name: { en: 'Embroidery Digitizer', hi: 'कढ़ाई डिजिटाइज़र', gu: 'ભરતકામ ડિજિટાઇઝર' } },
+];

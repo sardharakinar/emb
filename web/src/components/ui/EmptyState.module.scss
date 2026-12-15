@@ -1,0 +1,14 @@
+@use 'design-system' as ds;
+
+.empty {
+  padding: ds.space(10) ds.space(6);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: ds.space(3);
+
+  h2 {
+    @include ds.text-style('h5');
+  }
+}

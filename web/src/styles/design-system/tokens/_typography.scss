@@ -1,0 +1,65 @@
+$font-families: (
+  'sans': 'var(--font-brand, "Plus Jakarta Sans"), var(--font-hindi, "Noto Sans Devanagari"), var(--font-gujarati, "Noto Sans Gujarati"), system-ui, -apple-system, "Segoe UI", Roboto, sans-serif',
+  'heading': 'var(--font-brand, "Plus Jakarta Sans"), var(--font-hindi, "Noto Sans Devanagari"), var(--font-gujarati, "Noto Sans Gujarati"), system-ui, -apple-system, "Segoe UI", Roboto, sans-serif',
+  'mono': 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace',
+);
+
+$font-sizes: (
+  'xs': 0.75rem,
+  'sm': 0.875rem,
+  'base': 1rem,
+  'md': 1.125rem,
+  'lg': 1.25rem,
+  'xl': clamp(1.375rem, 1.2rem + 0.6vw, 1.5rem),
+  '2xl': clamp(1.5rem, 1.25rem + 1vw, 1.875rem),
+  '3xl': clamp(1.875rem, 1.5rem + 1.5vw, 2.25rem),
+  '4xl': clamp(2.25rem, 1.75rem + 2.2vw, 3rem),
+  '5xl': clamp(2.5rem, 1.8rem + 3vw, 3.75rem),
+);
+
+$font-weights: (
+  'regular': 400,
+  'medium': 500,
+  'semibold': 600,
+  'bold': 700,
+  'extrabold': 800,
+);
+
+$line-heights: (
+  'tight': 1.2,
+  'snug': 1.35,
+  'normal': 1.55,
+  'relaxed': 1.7,
+);
+
+$letter-spacings: (
+  'tight': -0.02em,
+  'normal': 0,
+  'wide': 0.06em,
+);
+
+$indic-overrides: (
+  'line-height-tight': 1.35,
+  'line-height-snug': 1.5,
+  'line-height-normal': 1.7,
+  'line-height-relaxed': 1.85,
+  'letter-spacing-tight': 0,
+  'letter-spacing-wide': 0,
+);
+
+$text-styles: (
+  'display': ('family': 'heading', 'size': '5xl', 'weight': 'extrabold', 'line-height': 'tight', 'letter-spacing': 'tight'),
+  'h1': ('family': 'heading', 'size': '4xl', 'weight': 'bold', 'line-height': 'tight', 'letter-spacing': 'tight'),
+  'h2': ('family': 'heading', 'size': '3xl', 'weight': 'bold', 'line-height': 'tight', 'letter-spacing': 'tight'),
+  'h3': ('family': 'heading', 'size': '2xl', 'weight': 'semibold', 'line-height': 'snug', 'letter-spacing': 'normal'),
+  'h4': ('family': 'heading', 'size': 'xl', 'weight': 'semibold', 'line-height': 'snug', 'letter-spacing': 'normal'),
+  'h5': ('family': 'heading', 'size': 'lg', 'weight': 'semibold', 'line-height': 'snug', 'letter-spacing': 'normal'),
+  'h6': ('family': 'heading', 'size': 'md', 'weight': 'semibold', 'line-height': 'snug', 'letter-spacing': 'normal'),
+  'body-lg': ('family': 'sans', 'size': 'md', 'weight': 'regular', 'line-height': 'relaxed', 'letter-spacing': 'normal'),
+  'body': ('family': 'sans', 'size': 'base', 'weight': 'regular', 'line-height': 'normal', 'letter-spacing': 'normal'),
+  'body-sm': ('family': 'sans', 'size': 'sm', 'weight': 'regular', 'line-height': 'normal', 'letter-spacing': 'normal'),
+  'label': ('family': 'sans', 'size': 'sm', 'weight': 'semibold', 'line-height': 'snug', 'letter-spacing': 'normal'),
+  'button': ('family': 'sans', 'size': 'base', 'weight': 'semibold', 'line-height': 'tight', 'letter-spacing': 'normal'),
+  'caption': ('family': 'sans', 'size': 'xs', 'weight': 'medium', 'line-height': 'snug', 'letter-spacing': 'normal'),
+  'overline': ('family': 'sans', 'size': 'xs', 'weight': 'bold', 'line-height': 'snug', 'letter-spacing': 'wide', 'transform': uppercase),
+);

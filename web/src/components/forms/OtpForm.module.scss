@@ -1,0 +1,78 @@
+@use 'design-system' as ds;
+
+.card {
+  width: 100%;
+  max-width: 440px;
+  margin-inline: auto;
+  padding: ds.space(8) ds.space(6);
+  display: flex;
+  flex-direction: column;
+  gap: ds.space(4);
+}
+
+.title {
+  @include ds.text-style('h3');
+}
+
+.phoneRow {
+  display: flex;
+  gap: ds.space(2);
+}
+
+.prefix {
+  display: flex;
+  align-items: center;
+  padding: 0 ds.space(3);
+  border: 1px solid ds.color('border-strong');
+  border-radius: ds.radius('md');
+  background: ds.color('surface-muted');
+  font-weight: ds.font-weight('semibold');
+}
+
+.otp {
+  letter-spacing: 0.5em;
+  font-size: ds.font-size('xl');
+  text-align: center;
+}
+
+.links {
+  display: flex;
+  justify-content: space-between;
+  gap: ds.space(3);
+}
+
+.roles {
+  display: flex;
+  flex-direction: column;
+  gap: ds.space(3);
+}
+
+.role {
+  display: flex;
+  align-items: center;
+  gap: ds.space(3);
+  padding: ds.space(4);
+  border: 2px solid ds.color('border');
+  border-radius: ds.radius('lg');
+  cursor: pointer;
+  color: ds.color('primary');
+
+  input {
+    @include ds.visually-hidden;
+  }
+
+  span {
+    display: flex;
+    flex-direction: column;
+    color: ds.color('text');
+  }
+
+  &:focus-within {
+    box-shadow: ds.shadow('focus');
+  }
+}
+
+.roleOn {
+  border-color: ds.color('secondary');
+  background: ds.color('secondary-soft');
+}

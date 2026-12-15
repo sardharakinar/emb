@@ -1,0 +1,135 @@
+<header class="page-head">
+  <div>
+    <h1>Dashboard</h1>
+    <p>What needs attention today and how the site is growing.</p>
+  </div>
+  <div class="page-head__actions">
+    <button mat-stroked-button (click)="load()"><mat-icon>refresh</mat-icon>Refresh</button>
+  </div>
+</header>
+
+@if (data(); as d) {
+  @if (queues().length) {
+    <section aria-label="Work queues" class="queues">
+      @for (q of queues(); track q.label) {
+        <a class="queue" [class.queue--busy]="q.value > 0" [routerLink]="q.link" [queryParams]="q.query">
+          <mat-icon aria-hidden="true">{{ q.icon }}</mat-icon>
+          <span class="queue__value">{{ q.value }}</span>
+          <span class="queue__label">{{ q.label }}</span>
+        </a>
+      }
+    </section>
+  }
+
+  <section class="tiles" aria-label="Totals">
+    <div class="tile">
+      <span class="tile__label">Users</span>
+      <span class="tile__value">{{ d.users.total }}</span>
+      <span class="tile__sub">{{ d.users.worker }} workers · {{ d.users.employer }} employers · {{ d.users.blocked }} blocked</span>
+    </div>
+    <div class="tile">
+      <span class="tile__label">Live jobs</span>
+      <span class="tile__value">{{ d.jobs.approved }}</span>
+      <span class="tile__sub">{{ d.jobs.total }} in total · {{ d.jobs.expired }} expired · {{ d.jobs.closed }} closed</span>
+    </div>
+    <div class="tile">
+      <span class="tile__label">Profiles</span>
+      <span class="tile__value">{{ d.profiles.workers }}</span>
+      <span class="tile__sub">worker profiles · {{ d.profiles.employers }} companies · {{ d.profiles.designersListed }} designers listed</span>
+    </div>
+    <div class="tile">
+      <span class="tile__label">Applications</span>
+      <span class="tile__value">{{ d.applicationsLast14Days }}</span>
+      <span class="tile__sub">in the last 14 days</span>
+    </div>
+  </section>
+
+  <section class="panel chart-panel">
+    <div class="chart-head">
+      <h2>New sign-ups, last 14 days</h2>
+      <ul class="legend" aria-label="Legend">
+        <li><span class="swatch swatch--worker"></span>Workers</li>
+        <li><span class="swatch swatch--employer"></span>Employers</li>
+      </ul>
+    </div>
+    <div class="chart" (mouseleave)="hover.set(null)">
+      <svg [attr.viewBox]="'0 0 ' + chart.width + ' ' + chart.height" role="img" aria-label="Daily sign-ups of workers and employers for the last 14 days. The table below has the numbers.">
+        @for (t of bars().ticks; track t.value) {
+          <line class="grid" [attr.x1]="chart.left" [attr.x2]="chart.width - chart.right" [attr.y1]="t.y" [attr.y2]="t.y" />
+          <text class="axis" [attr.x]="chart.left - 6" [attr.y]="t.y + 4" text-anchor="end">{{ t.value }}</text>
+        }
+        @for (b of bars().items; track b.day; let i = $index) {
+          @if (b.workerPath) {
+            <path class="bar bar--worker" [attr.d]="b.workerPath" />
+          }
+          @if (b.employerPath) {
+            <path class="bar bar--employer" [attr.d]="b.employerPath" />
+          }
+          @if (b.showLabel) {
+            <text class="axis" [attr.x]="b.x + b.w / 2" [attr.y]="chart.height - 6" text-anchor="middle">{{ b.label }}</text>
+          }
+          <rect class="hit" [attr.x]="b.slotX" [attr.y]="0" [attr.width]="b.slotW" [attr.height]="chart.height - chart.bottom" (mouseenter)="hover.set(i)" />
+        }
+      </svg>
+      @if (tooltip(); as tip) {
+        <div class="tooltip" [attr.data-align]="tip.align" [style.left.%]="tip.left" role="status">
+          <strong>{{ tip.label }}</strong>
+          <span><span class="swatch swatch--worker"></span>Workers {{ tip.worker }}</span>
+          <span><span class="swatch swatch--employer"></span>Employers {{ tip.employer }}</span>
+        </div>
+      }
+    </div>
+    <details class="chart-table">
+      <summary>Show as table</summary>
+      <table>
+        <thead><tr><th scope="col">Day</th><th scope="col">Workers</th><th scope="col">Employers</th></tr></thead>
+        <tbody>
+          @for (row of d.signupTrend; track row.day) {
+            <tr><td>{{ row.day | day }}</td><td>{{ row.worker }}</td><td>{{ row.employer }}</td></tr>
+          }
+        </tbody>
+      </table>
+    </details>
+  </section>
+
+  <div class="recent">
+    @if (auth.can('jobs.view')) {
+      <section class="panel">
+        <h2>Latest jobs</h2>
+        <ul class="list">
+          @for (j of d.recentJobs; track j.id) {
+            <li>
+              <a [routerLink]="['/jobs', j.id]">
+                <span class="list__main">{{ j.title }}</span>
+                <span class="list__sub">{{ j.companyName }} · {{ j.city | place }} · {{ j.createdAt | day }}</span>
+              </a>
+              <app-status [value]="j.status" />
+            </li>
+          } @empty {
+            <li class="muted">No jobs yet</li>
+          }
+        </ul>
+      </section>
+    }
+    @if (auth.can('users.view')) {
+      <section class="panel">
+        <h2>Latest sign-ups</h2>
+        <ul class="list">
+          @for (u of d.recentUsers; track u.id) {
+            <li>
+              <a [routerLink]="['/users', u.id]">
+                <span class="list__main">{{ u.mobile | mobile }}</span>
+                <span class="list__sub">{{ u.role | human }} · {{ u.createdAt | day: true }}</span>
+              </a>
+              <app-status [value]="u.status" />
+            </li>
+          } @empty {
+            <li class="muted">No users yet</li>
+          }
+        </ul>
+      </section>
+    }
+  </div>
+} @else {
+  <div class="loading"><mat-spinner diameter="36" /></div>
+}

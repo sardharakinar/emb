@@ -1,0 +1,116 @@
+@use 'sass:map';
+@use 'tokens' as t;
+@use 'functions' as f;
+
+@mixin media-up($bp) {
+  @media (min-width: f.breakpoint($bp)) {
+    @content;
+  }
+}
+
+@mixin media-down($bp) {
+  @media (max-width: (f.breakpoint($bp) - 0.02px)) {
+    @content;
+  }
+}
+
+@mixin media-between($from, $to) {
+  @media (min-width: f.breakpoint($from)) and (max-width: (f.breakpoint($to) - 0.02px)) {
+    @content;
+  }
+}
+
+@mixin text-style($name) {
+  @if not map.has-key(t.$text-styles, $name) {
+    @error 'Unknown text style "#{$name}". Available: #{map.keys(t.$text-styles)}';
+  }
+  $s: map.get(t.$text-styles, $name);
+  font-family: f.font(map.get($s, 'family'));
+  font-size: f.font-size(map.get($s, 'size'));
+  font-weight: f.font-weight(map.get($s, 'weight'));
+  line-height: f.line-height(map.get($s, 'line-height'));
+  letter-spacing: var(--letter-spacing-#{map.get($s, 'letter-spacing')});
+  @if map.has-key($s, 'transform') {
+    text-transform: map.get($s, 'transform');
+  }
+}
+
+@mixin status-badge($status) {
+  @if not map.has-key(t.$statuses, $status) {
+    @error 'Unknown status "#{$status}". Available: #{map.keys(t.$statuses)}';
+  }
+  color: var(--status-#{$status}-fg);
+  background-color: var(--status-#{$status}-bg);
+}
+
+@mixin focus-ring {
+  outline: 2px solid f.color('secondary');
+  outline-offset: 2px;
+}
+
+@mixin container($size: null) {
+  width: 100%;
+  @if $size {
+    max-width: f.layout('container-#{$size}');
+  } @else {
+    max-width: f.layout('container');
+  }
+  margin-inline: auto;
+  padding-inline: f.layout('gutter');
+}
+
+@mixin card($interactive: false) {
+  background-color: f.color('surface');
+  border: 1px solid f.color('border');
+  border-radius: f.radius('lg');
+  box-shadow: f.shadow('sm');
+  @if $interactive {
+    transition:
+      box-shadow f.duration('base') f.ease('standard'),
+      transform f.duration('base') f.ease('standard'),
+      border-color f.duration('base') f.ease('standard');
+    &:hover {
+      box-shadow: f.shadow('md');
+      border-color: f.color('border-strong');
+      transform: translateY(-2px);
+    }
+  }
+}
+
+@mixin truncate($lines: 1) {
+  overflow: hidden;
+  @if $lines == 1 {
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  } @else {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: $lines;
+    line-clamp: $lines;
+  }
+}
+
+@mixin visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@mixin skeleton {
+  background: linear-gradient(90deg, f.color('skeleton') 25%, f.color('surface-muted') 50%, f.color('skeleton') 75%);
+  background-size: 200% 100%;
+  animation: ds-skeleton 1.4s ease-in-out infinite;
+  border-radius: f.radius('sm');
+}
+
+@mixin reduced-motion {
+  @media (prefers-reduced-motion: reduce) {
+    @content;
+  }
+}

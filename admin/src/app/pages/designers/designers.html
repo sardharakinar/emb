@@ -1,0 +1,126 @@
+<header class="page-head">
+  <div>
+    <h1>Designers</h1>
+    <p>Punching, digitizing and design workers who show a portfolio on the website.</p>
+  </div>
+  @if (auth.can('portfolio.moderate')) {
+    <div class="page-head__actions">
+      <a mat-stroked-button routerLink="/images" [queryParams]="{ kind: 'portfolio' }"><mat-icon>photo_library</mat-icon>Review portfolio images</a>
+    </div>
+  }
+</header>
+
+<div class="filters">
+  <mat-form-field class="filters__search">
+    <mat-label>Search name or headline</mat-label>
+    <mat-icon matPrefix>search</mat-icon>
+    <input matInput type="search" [value]="q() ?? ''" (input)="search($any($event.target).value)" />
+  </mat-form-field>
+  <mat-form-field>
+    <mat-label>On website</mat-label>
+    <mat-select [value]="listed() ?? ''" (selectionChange)="list.setQuery({ listed: $event.value })">
+      <mat-option value="">Any</mat-option>
+      <mat-option value="true">Listed</mat-option>
+      <mat-option value="false">Hidden</mat-option>
+    </mat-select>
+  </mat-form-field>
+  <mat-form-field>
+    <mat-label>Verified</mat-label>
+    <mat-select [value]="verified() ?? ''" (selectionChange)="list.setQuery({ verified: $event.value })">
+      <mat-option value="">Any</mat-option>
+      <mat-option value="true">Verified</mat-option>
+      <mat-option value="false">Not verified</mat-option>
+    </mat-select>
+  </mat-form-field>
+  <mat-form-field>
+    <mat-label>Featured</mat-label>
+    <mat-select [value]="featured() ?? ''" (selectionChange)="list.setQuery({ featured: $event.value })">
+      <mat-option value="">Any</mat-option>
+      <mat-option value="true">Featured</mat-option>
+      <mat-option value="false">Not featured</mat-option>
+    </mat-select>
+  </mat-form-field>
+</div>
+
+<section class="panel panel--flush">
+  @if (list.loading()) {
+    <mat-progress-bar mode="indeterminate" />
+  }
+  <div class="table-wrap">
+    <table mat-table [dataSource]="list.items()" class="data">
+      <ng-container matColumnDef="designer">
+        <th mat-header-cell *matHeaderCellDef>Designer</th>
+        <td mat-cell *matCellDef="let d">
+          @if (auth.can('users.view')) {
+            <a class="cell-main" [routerLink]="['/users', d.userId]">{{ d.name || 'No name' }}</a>
+          } @else {
+            <span class="cell-main">{{ d.name || 'No name' }}</span>
+          }
+          <span class="cell-sub">{{ d.headline || '–' }}</span>
+          <span class="cell-sub">{{ d.mobile | mobile }} · {{ d.city | place }}</span>
+        </td>
+      </ng-container>
+      <ng-container matColumnDef="work">
+        <th mat-header-cell *matHeaderCellDef>Work</th>
+        <td mat-cell *matCellDef="let d">
+          <div class="chips">
+            @for (c of d.designCategories; track c) { <span class="tag">{{ c | human }}</span> }
+          </div>
+          <span class="cell-sub">{{ d.experienceYears }} years · {{ d.availability | human }}</span>
+        </td>
+      </ng-container>
+      <ng-container matColumnDef="portfolio">
+        <th mat-header-cell *matHeaderCellDef>Portfolio</th>
+        <td mat-cell *matCellDef="let d">
+          {{ d.portfolioCount }} images
+          @if (d.pendingFiles) {
+            <span class="cell-sub">{{ d.pendingFiles }} waiting for review</span>
+          }
+        </td>
+      </ng-container>
+      <ng-container matColumnDef="status">
+        <th mat-header-cell *matHeaderCellDef>Status</th>
+        <td mat-cell *matCellDef="let d">
+          <div class="chips">
+            <app-status [value]="d.isListed ? 'listed' : 'hidden'" />
+            @if (d.isVerified) { <app-status value="verified" /> }
+            @if (d.isFeatured) { <app-status value="featured" [label]="'Featured to ' + (d.featuredUntil | day)" /> }
+            @if (d.userStatus === 'blocked') { <app-status value="blocked" /> }
+          </div>
+        </td>
+      </ng-container>
+      <ng-container matColumnDef="actions">
+        <th mat-header-cell *matHeaderCellDef><span class="cdk-visually-hidden">Actions</span></th>
+        <td mat-cell *matCellDef="let d" class="cell-actions">
+          @if (canEdit()) {
+            <button mat-icon-button [matMenuTriggerFor]="menu" [disabled]="busyId() === d.id" [attr.aria-label]="'Actions for ' + (d.name || 'designer')">
+              <mat-icon>more_vert</mat-icon>
+            </button>
+            <mat-menu #menu="matMenu" xPosition="before">
+              <button mat-menu-item (click)="update(d, { isVerified: !d.isVerified }, d.isVerified ? 'Badge removed' : 'Designer verified')">
+                <mat-icon>verified</mat-icon>{{ d.isVerified ? 'Remove verified badge' : 'Mark as verified' }}
+              </button>
+              <button mat-menu-item (click)="update(d, { isListed: !d.isListed }, d.isListed ? 'Hidden from website' : 'Shown on website')">
+                <mat-icon>{{ d.isListed ? 'visibility_off' : 'visibility' }}</mat-icon>{{ d.isListed ? 'Hide from website' : 'Show on website' }}
+              </button>
+              @if (d.isFeatured) {
+                <button mat-menu-item (click)="update(d, { featured: false }, 'No longer featured')"><mat-icon>star_outline</mat-icon>Stop featuring</button>
+              } @else {
+                <button mat-menu-item (click)="update(d, { featured: true, featuredDays: 7 }, 'Featured for 7 days')"><mat-icon>star</mat-icon>Feature for 7 days</button>
+                <button mat-menu-item (click)="update(d, { featured: true, featuredDays: 30 }, 'Featured for 30 days')"><mat-icon>star</mat-icon>Feature for 30 days</button>
+              }
+            </mat-menu>
+          }
+        </td>
+      </ng-container>
+      <tr mat-header-row *matHeaderRowDef="columns"></tr>
+      <tr mat-row *matRowDef="let row; columns: columns"></tr>
+    </table>
+  </div>
+  @if (!list.loading() && !list.items().length) {
+    <div class="empty"><mat-icon>palette</mat-icon><p>No designers match these filters.</p></div>
+  }
+  @if (list.meta(); as m) {
+    <mat-paginator [length]="m.total" [pageIndex]="m.page - 1" [pageSize]="m.limit" [pageSizeOptions]="[20, 50, 100]" (page)="list.pageChange($event)" />
+  }
+</section>

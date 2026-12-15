@@ -1,0 +1,14 @@
+@use 'design-system' as ds;
+
+.nav {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: ds.space(2);
+  margin-top: ds.space(4);
+}
+
+.num {
+  min-width: ds.layout('control-height');
+  padding: 0;
+}

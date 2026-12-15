@@ -1,0 +1,45 @@
+@use 'design-system' as ds;
+
+.box {
+  background: ds.color('surface');
+  border-radius: ds.radius('xl');
+  box-shadow: ds.shadow('lg');
+  padding: ds.space(5);
+  color: ds.color('text');
+}
+
+.tabs {
+  display: flex;
+  gap: ds.space(1);
+  margin-bottom: ds.space(4);
+  padding: ds.space(1);
+  background: ds.color('surface-muted');
+  border-radius: ds.radius('md');
+
+  button {
+    flex: 1;
+    min-height: ds.layout('control-height-sm');
+    border: 0;
+    border-radius: ds.radius('sm');
+    background: transparent;
+    font-weight: ds.font-weight('semibold');
+    color: ds.color('text-muted');
+    cursor: pointer;
+  }
+
+  .active {
+    background: ds.color('surface');
+    color: ds.color('primary');
+    box-shadow: ds.shadow('sm');
+  }
+}
+
+.form {
+  display: grid;
+  gap: ds.space(4);
+
+  @include ds.media-up('md') {
+    grid-template-columns: 1fr 1fr auto;
+    align-items: end;
+  }
+}

@@ -1,0 +1,45 @@
+@use 'sass:map';
+@use 'tokens' as t;
+@use 'mixins' as m;
+
+@mixin -emit($map, $prefix) {
+  @each $key, $value in $map {
+    --#{$prefix}-#{$key}: #{$value};
+  }
+}
+
+:root {
+  color-scheme: light;
+  @include -emit(t.$colors, 'color');
+  @include -emit(t.$derived-colors, 'color');
+  @include -emit(t.$font-families, 'font');
+  @include -emit(t.$font-sizes, 'font-size');
+  @include -emit(t.$font-weights, 'font-weight');
+  @include -emit(t.$line-heights, 'line-height');
+  @include -emit(t.$letter-spacings, 'letter-spacing');
+  @include -emit(t.$spacing, 'space');
+  @include -emit(t.$radius, 'radius');
+  @include -emit(t.$shadows, 'shadow');
+  @include -emit(t.$z-index, 'z');
+  @include -emit(t.$durations, 'duration');
+  @include -emit(t.$easings, 'ease');
+  @include -emit(t.$layout, 'layout');
+
+  @each $name, $pair in t.$statuses {
+    --status-#{$name}-fg: var(--color-#{map.get($pair, 'fg')});
+    --status-#{$name}-bg: var(--color-#{map.get($pair, 'bg')});
+  }
+
+  @include m.media-up('lg') {
+    @include -emit(t.$layout-desktop-overrides, 'layout');
+  }
+}
+
+:root:lang(hi),
+:root:lang(gu),
+[lang='hi'],
+[lang='gu'] {
+  @each $key, $value in t.$indic-overrides {
+    --#{$key}: #{$value};
+  }
+}

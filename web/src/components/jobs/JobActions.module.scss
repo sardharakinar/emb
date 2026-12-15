@@ -1,0 +1,38 @@
+@use 'design-system' as ds;
+
+.box {
+  display: flex;
+  flex-direction: column;
+  gap: ds.space(3);
+}
+
+.skeleton {
+  height: 104px;
+}
+
+.applied {
+  display: flex;
+  flex-direction: column;
+  gap: ds.space(1);
+  padding: ds.space(4);
+  border-radius: ds.radius('md');
+  background: ds.color('secondary-soft');
+  color: ds.color('secondary-strong');
+}
+
+.note {
+  display: flex;
+  flex-direction: column;
+  gap: ds.space(3);
+}
+
+.textarea {
+  min-height: 96px;
+  padding: ds.space(3);
+  resize: vertical;
+}
+
+.ok {
+  color: ds.color('success');
+  font-weight: ds.font-weight('semibold');
+}

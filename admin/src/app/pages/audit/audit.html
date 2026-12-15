@@ -1,0 +1,93 @@
+<header class="page-head">
+  <div>
+    <h1>Audit log</h1>
+    <p>Every change made by an admin, with what it was before and after.</p>
+  </div>
+</header>
+
+<div class="filters">
+  <mat-form-field>
+    <mat-label>Action</mat-label>
+    <mat-select [value]="action() ?? ''" (selectionChange)="list.setQuery({ action: $event.value })">
+      <mat-option value="">All actions</mat-option>
+      @for (a of list.meta()?.actions ?? []; track a) {
+        <mat-option [value]="a">{{ a }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+  <mat-form-field>
+    <mat-label>Item type</mat-label>
+    <mat-select [value]="entity() ?? ''" (selectionChange)="list.setQuery({ entity: $event.value })">
+      <mat-option value="">All types</mat-option>
+      @for (e of entities; track e) {
+        <mat-option [value]="e">{{ e }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+  <mat-form-field>
+    <mat-label>From</mat-label>
+    <input matInput type="date" [value]="from() ?? ''" (change)="list.setQuery({ from: $any($event.target).value })" />
+  </mat-form-field>
+  <mat-form-field>
+    <mat-label>To</mat-label>
+    <input matInput type="date" [value]="to() ?? ''" (change)="list.setQuery({ to: $any($event.target).value })" />
+  </mat-form-field>
+</div>
+@if (actor() || entityId()) {
+  <p class="note space-bottom">
+    @if (actor()) { Showing actions by {{ actorName() }}. }
+    @if (entityId()) { Showing one item only. }
+    <a href="" (click)="$event.preventDefault(); list.setQuery({ actor: null, entityId: null })">Show everything</a>
+  </p>
+}
+
+<section class="panel panel--flush">
+  @if (list.loading()) {
+    <mat-progress-bar mode="indeterminate" />
+  }
+  <ul class="log">
+    @for (e of list.items(); track e.id) {
+      <li class="log__item" [class.is-open]="open() === e.id">
+        <button class="log__row" type="button" (click)="toggle(e.id)" [attr.aria-expanded]="open() === e.id">
+          <span class="log__when">{{ e.createdAt | day: true }}</span>
+          <span class="log__what"><code>{{ e.action }}</code> <span class="muted">{{ e.entity }}</span></span>
+          <span class="log__who">{{ e.actor?.name ?? 'System' }}</span>
+          <mat-icon aria-hidden="true">{{ open() === e.id ? 'expand_less' : 'expand_more' }}</mat-icon>
+        </button>
+        @if (open() === e.id) {
+          <div class="log__detail">
+            @let rows = changes(e);
+            @if (rows.length) {
+              <table class="diff">
+                <thead><tr><th scope="col">Field</th><th scope="col">Before</th><th scope="col">After</th></tr></thead>
+                <tbody>
+                  @for (c of rows; track c.field) {
+                    <tr><td><code>{{ c.field }}</code></td><td class="diff__before">{{ c.before }}</td><td class="diff__after">{{ c.after }}</td></tr>
+                  }
+                </tbody>
+              </table>
+            } @else {
+              <p class="muted">No field changes were stored for this action.</p>
+            }
+            <p class="log__meta">
+              {{ e.actor?.email }} · IP {{ e.ip || 'unknown' }}
+              @if (e.entityId) {
+                · item <code>{{ e.entityId }}</code>
+                <a href="" (click)="$event.preventDefault(); list.setQuery({ entityId: e.entityId, entity: null, action: null })">history of this item</a>
+              }
+              @if (link(e); as l) { · <a [routerLink]="l">open</a> }
+            </p>
+          </div>
+        }
+      </li>
+    }
+  </ul>
+  @if (!list.loading() && !list.items().length) {
+    <div class="empty"><mat-icon>history</mat-icon><p>No actions found.</p></div>
+  }
+  @if (list.meta(); as m) {
+    @if (m.total > m.limit) {
+      <mat-paginator [length]="m.total" [pageIndex]="m.page - 1" [pageSize]="m.limit" [hidePageSize]="true" (page)="list.pageChange($event)" />
+    }
+  }
+</section>

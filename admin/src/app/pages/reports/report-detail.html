@@ -1,0 +1,78 @@
+<a class="back-link" routerLink="/reports"><mat-icon>arrow_back</mat-icon>All reports</a>
+
+@if (report(); as r) {
+  <header class="page-head">
+    <div>
+      <h1>{{ r.reason | human }}</h1>
+      <p>About a {{ r.targetType }} · reported {{ r.createdAt | day: true }}</p>
+    </div>
+    <div class="page-head__actions"><app-status [value]="r.status" /></div>
+  </header>
+
+  <div class="grid-2">
+    <div>
+      <section class="panel">
+        <h2>What was reported</h2>
+        <dl class="facts">
+          <div><dt>Item</dt><dd>{{ r.target.label || 'Deleted item' }}</dd></div>
+          <div><dt>Item status</dt><dd>{{ (r.target.status | human) || '–' }}</dd></div>
+          <div><dt>Reported by</dt><dd>{{ r.reporter?.mobile | mobile }} ({{ r.reporter?.role | human }})</dd></div>
+          <div><dt>Other reports on this item</dt><dd>{{ r.otherReportsOnTarget ?? 0 }}</dd></div>
+        </dl>
+        @if (r.details) {
+          <h3 class="sub">Reporter's words</h3>
+          <p class="pre quote">{{ r.details }}</p>
+        }
+        <div class="form-actions">
+          @if (r.targetType === 'job' && r.target.exists && r.target.slug && r.target.status === 'approved') {
+            <a mat-button [href]="webUrl + '/job/' + r.target.slug" target="_blank" rel="noopener">See on website</a>
+          }
+          @if (targetLink(); as link) {
+            <a mat-stroked-button [routerLink]="link.internal">{{ link.label }}</a>
+          }
+        </div>
+      </section>
+    </div>
+
+    <aside>
+      <section class="panel">
+        <h2>Decision</h2>
+        @if (r.action) {
+          <p class="note space-bottom">{{ r.action }}</p>
+        }
+        @if (r.handledBy) {
+          <p class="muted space-bottom">Last handled by {{ r.handledBy.name }}{{ r.resolvedAt ? ', closed ' + (r.resolvedAt | day: true) : '' }}</p>
+        }
+        @if (auth.can('reports.action')) {
+          <form [formGroup]="form" (ngSubmit)="save()" class="decision-form">
+            <mat-radio-group formControlName="status" aria-label="New status" class="radio-list">
+              <mat-radio-button value="investigating">Still checking</mat-radio-button>
+              <mat-radio-button value="actioned">Action taken (close)</mat-radio-button>
+              <mat-radio-button value="dismissed">Not a problem (close)</mat-radio-button>
+              <mat-radio-button value="open">Open again</mat-radio-button>
+            </mat-radio-group>
+            @if (r.targetType !== 'user') {
+              <mat-checkbox formControlName="removeContent">
+                {{ r.targetType === 'job' ? 'Take the job off the website' : 'Hide the designer from the website' }}
+              </mat-checkbox>
+            }
+            @if (auth.can('users.block')) {
+              <mat-checkbox formControlName="blockUser">Block the account behind it</mat-checkbox>
+            }
+            <mat-form-field class="full">
+              <mat-label>Note (what you did or found)</mat-label>
+              <textarea matInput rows="3" formControlName="action" maxlength="500"></textarea>
+            </mat-form-field>
+            <div class="form-actions">
+              <button mat-flat-button type="submit" [disabled]="busy()">Save decision</button>
+            </div>
+          </form>
+        }
+      </section>
+    </aside>
+  </div>
+} @else if (missing()) {
+  <section class="panel empty"><mat-icon>outlined_flag</mat-icon><p>Report not found.</p></section>
+} @else {
+  <div class="loading"><mat-spinner diameter="36" /></div>
+}

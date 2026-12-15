@@ -1,0 +1,53 @@
+@use 'design-system' as ds;
+
+.wrap {
+  align-self: start;
+
+  @include ds.media-up('lg') {
+    position: sticky;
+    top: calc(#{ds.layout('header-height')} + #{ds.space(4)});
+  }
+}
+
+.summary {
+  @include ds.card;
+  padding: ds.space(3) ds.space(4);
+  font-weight: ds.font-weight('semibold');
+  cursor: pointer;
+  margin-bottom: ds.space(3);
+
+  @include ds.media-up('lg') {
+    display: none;
+  }
+}
+
+.form {
+  padding: ds.space(5);
+  display: flex;
+  flex-direction: column;
+  gap: ds.space(5);
+}
+
+.head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+
+  h2 {
+    @include ds.text-style('h6');
+  }
+}
+
+.group {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: ds.space(1);
+
+  legend {
+    @include ds.text-style('label');
+    margin-bottom: ds.space(2);
+  }
+}

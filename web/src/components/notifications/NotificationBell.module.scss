@@ -1,0 +1,28 @@
+@use 'design-system' as ds;
+
+.bell {
+  position: relative;
+  color: ds.color('primary');
+
+  &:hover {
+    text-decoration: none;
+  }
+}
+
+.badge {
+  position: absolute;
+  top: 2px;
+  right: 0;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 ds.space(1);
+  border-radius: ds.radius('pill');
+  background: ds.color('accent');
+  color: ds.color('on-accent');
+  font-size: ds.font-size('xs');
+  font-weight: ds.font-weight('bold');
+  line-height: 18px;
+  text-align: center;
+  border: 2px solid ds.color('surface');
+  box-sizing: content-box;
+}

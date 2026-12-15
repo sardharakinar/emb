@@ -1,0 +1,58 @@
+<header class="page-head">
+  <div>
+    <h1>Job categories</h1>
+    <p>The types of work people search for. Names can be in English, Hindi and Gujarati.</p>
+  </div>
+  <div class="page-head__actions">
+    <button mat-flat-button (click)="edit()"><mat-icon>add</mat-icon>New category</button>
+  </div>
+</header>
+<p class="note space-bottom">The website keeps lists in its cache for a few hours, so changes may take a while to appear there.</p>
+
+<section class="panel panel--flush">
+  @if (loading()) {
+    <mat-progress-bar mode="indeterminate" />
+  }
+  <div class="table-wrap">
+    <table mat-table [dataSource]="items()" class="data">
+      <ng-container matColumnDef="name">
+        <th mat-header-cell *matHeaderCellDef>Name</th>
+        <td mat-cell *matCellDef="let c">
+          <span class="cell-main">{{ c.name.en }}</span>
+          <span class="cell-sub" lang="hi">{{ c.name.hi || 'No Hindi name' }}</span>
+          <span class="cell-sub" lang="gu">{{ c.name.gu || 'No Gujarati name' }}</span>
+        </td>
+      </ng-container>
+      <ng-container matColumnDef="slug">
+        <th mat-header-cell *matHeaderCellDef>Slug</th>
+        <td mat-cell *matCellDef="let c"><code>{{ c.slug }}</code></td>
+      </ng-container>
+      <ng-container matColumnDef="jobs">
+        <th mat-header-cell *matHeaderCellDef>Live jobs</th>
+        <td mat-cell *matCellDef="let c">{{ c.jobCount }}</td>
+      </ng-container>
+      <ng-container matColumnDef="order">
+        <th mat-header-cell *matHeaderCellDef>Order</th>
+        <td mat-cell *matCellDef="let c">{{ c.sortOrder }}</td>
+      </ng-container>
+      <ng-container matColumnDef="active">
+        <th mat-header-cell *matHeaderCellDef>On</th>
+        <td mat-cell *matCellDef="let c">
+          <mat-slide-toggle [checked]="c.isActive" (change)="toggle(c)" [aria-label]="'Show ' + c.name.en + ' on the website'" />
+        </td>
+      </ng-container>
+      <ng-container matColumnDef="actions">
+        <th mat-header-cell *matHeaderCellDef><span class="cdk-visually-hidden">Actions</span></th>
+        <td mat-cell *matCellDef="let c" class="cell-actions">
+          <button mat-icon-button (click)="edit(c)" [attr.aria-label]="'Edit ' + c.name.en"><mat-icon>edit</mat-icon></button>
+          <button mat-icon-button (click)="remove(c)" [attr.aria-label]="'Delete ' + c.name.en"><mat-icon>delete</mat-icon></button>
+        </td>
+      </ng-container>
+      <tr mat-header-row *matHeaderRowDef="columns"></tr>
+      <tr mat-row *matRowDef="let row; columns: columns" [class.is-off]="!row.isActive"></tr>
+    </table>
+  </div>
+  @if (!loading() && !items().length) {
+    <div class="empty"><mat-icon>category</mat-icon><p>No categories yet.</p></div>
+  }
+</section>

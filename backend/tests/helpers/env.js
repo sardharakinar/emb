@@ -1,0 +1,15 @@
+process.env.NODE_ENV = 'test';
+process.env.MONGODB_URI = process.env.MONGODB_URI || 'mongodb://placeholder-set-by-memory-server';
+process.env.LOG_LEVEL = 'silent';
+process.env.JWT_SECRET = 'test-jwt-secret-0123456789abcdefghijklmnop';
+process.env.OTP_SECRET = 'test-otp-secret-0123456789abcdefghijklmnop';
+process.env.SMS_PROVIDER = 'console';
+process.env.CORS_ORIGINS = 'http://localhost:3000,http://localhost:4200';
+process.env.OTP_MAX_PER_IP_HOUR = '500';
+process.env.STORAGE_DRIVER = 'local';
+process.env.LOCAL_UPLOAD_DIR = require('node:path').join(require('node:os').tmpdir(), `ej-test-uploads-${process.pid}`);
+process.env.PUBLIC_API_URL = 'http://localhost:4000';
+process.env.WHATSAPP_PROVIDER = 'console';
+process.env.NOTIFY_SMS_PROVIDER = 'console';
+process.env.PUBLIC_WEB_URL = 'http://localhost:3000';
+process.env.CRON_SECRET = 'test-cron-secret-0123456789abcdefghijklmnop';

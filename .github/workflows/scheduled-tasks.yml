@@ -1,0 +1,23 @@
+name: Scheduled tasks
+
+on:
+  schedule:
+    - cron: '*/15 * * * *'
+  workflow_dispatch:
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Run expiry, reminders and job alerts on the API
+        env:
+          API_URL: ${{ secrets.API_URL }}
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+        run: |
+          if [ -z "$API_URL" ] || [ -z "$CRON_SECRET" ]; then
+            echo "API_URL or CRON_SECRET is not set; nothing to do"
+            exit 0
+          fi
+          curl --fail-with-body --silent --show-error --retry 3 --retry-delay 20 --max-time 120 \
+            -X POST -H "Authorization: Bearer $CRON_SECRET" "$API_URL/internal/tasks"

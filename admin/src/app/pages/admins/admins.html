@@ -1,0 +1,79 @@
+<header class="page-head">
+  <div>
+    <h1>Admins and roles</h1>
+    <p>Who can use this panel and what they can do. The server checks every permission.</p>
+  </div>
+  <div class="page-head__actions">
+    <button mat-flat-button (click)="edit()"><mat-icon>person_add</mat-icon>New admin</button>
+  </div>
+</header>
+
+<section class="roles">
+  @for (r of ['super-admin', 'moderator', 'support']; track r) {
+    <div class="panel role">
+      <strong>{{ r | human }}</strong>
+      <p class="muted">{{ $any(roleInfo)[r] }}</p>
+    </div>
+  }
+</section>
+
+<section class="panel panel--flush">
+  @if (loading()) {
+    <mat-progress-bar mode="indeterminate" />
+  }
+  <div class="table-wrap">
+    <table mat-table [dataSource]="items()" class="data">
+      <ng-container matColumnDef="admin">
+        <th mat-header-cell *matHeaderCellDef>Admin</th>
+        <td mat-cell *matCellDef="let a">
+          <span class="cell-main">{{ a.name }}{{ a.id === auth.admin()?.id ? ' (you)' : '' }}</span>
+          <span class="cell-sub">{{ a.email }}</span>
+        </td>
+      </ng-container>
+      <ng-container matColumnDef="role">
+        <th mat-header-cell *matHeaderCellDef>Role</th>
+        <td mat-cell *matCellDef="let a">
+          {{ a.role | human }}
+          @if (a.extraPermissions.length) {
+            <span class="cell-sub">+ {{ a.extraPermissions.length }} extra permission{{ a.extraPermissions.length === 1 ? '' : 's' }}</span>
+          }
+        </td>
+      </ng-container>
+      <ng-container matColumnDef="status">
+        <th mat-header-cell *matHeaderCellDef>Status</th>
+        <td mat-cell *matCellDef="let a">
+          <app-status [value]="a.status" [label]="a.status === 'blocked' ? 'Disabled' : ''" />
+          @if (a.lockedUntil) { <span class="cell-sub">Locked until {{ a.lockedUntil | day: true }}</span> }
+        </td>
+      </ng-container>
+      <ng-container matColumnDef="login">
+        <th mat-header-cell *matHeaderCellDef>Last sign-in</th>
+        <td mat-cell *matCellDef="let a">{{ a.lastLoginAt | day: true }}</td>
+      </ng-container>
+      <ng-container matColumnDef="actions">
+        <th mat-header-cell *matHeaderCellDef><span class="cdk-visually-hidden">Actions</span></th>
+        <td mat-cell *matCellDef="let a" class="cell-actions">
+          <button mat-icon-button [matMenuTriggerFor]="menu" [attr.aria-label]="'Actions for ' + a.name"><mat-icon>more_vert</mat-icon></button>
+          <mat-menu #menu="matMenu" xPosition="before">
+            <button mat-menu-item (click)="edit(a)"><mat-icon>edit</mat-icon>Edit role and permissions</button>
+            @if (a.id !== auth.admin()?.id) {
+              <button mat-menu-item (click)="resetPassword(a)"><mat-icon>password</mat-icon>Set a new password</button>
+              @if (a.status === 'active') {
+                <button mat-menu-item (click)="setStatus(a, 'blocked')"><mat-icon>block</mat-icon>Disable</button>
+              } @else {
+                <button mat-menu-item (click)="setStatus(a, 'active')"><mat-icon>check_circle</mat-icon>Enable</button>
+              }
+            } @else {
+              <a mat-menu-item routerLink="/account"><mat-icon>key</mat-icon>Change my password</a>
+            }
+            @if (auth.can('audit.view')) {
+              <a mat-menu-item routerLink="/audit-log" [queryParams]="{ actor: a.id }"><mat-icon>history</mat-icon>See their actions</a>
+            }
+          </mat-menu>
+        </td>
+      </ng-container>
+      <tr mat-header-row *matHeaderRowDef="columns"></tr>
+      <tr mat-row *matRowDef="let row; columns: columns"></tr>
+    </table>
+  </div>
+</section>

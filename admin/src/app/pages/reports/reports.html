@@ -1,0 +1,74 @@
+<header class="page-head">
+  <div>
+    <h1>Reports</h1>
+    <p>Problems that users reported about jobs, designers or other users.</p>
+  </div>
+</header>
+
+<div class="filters">
+  <mat-button-toggle-group [value]="status() ?? ''" (change)="list.setQuery({ status: $event.value })" aria-label="Report status">
+    <mat-button-toggle value="">All</mat-button-toggle>
+    @for (s of statuses; track s) {
+      <mat-button-toggle [value]="s">{{ s | human }} ({{ list.meta()?.counts?.[s] ?? 0 }})</mat-button-toggle>
+    }
+  </mat-button-toggle-group>
+  <mat-form-field>
+    <mat-label>About</mat-label>
+    <mat-select [value]="targetType() ?? ''" (selectionChange)="list.setQuery({ targetType: $event.value })">
+      <mat-option value="">Anything</mat-option>
+      <mat-option value="job">Jobs</mat-option>
+      <mat-option value="designer">Designers</mat-option>
+      <mat-option value="user">Users</mat-option>
+    </mat-select>
+  </mat-form-field>
+</div>
+
+<section class="panel panel--flush">
+  @if (list.loading()) {
+    <mat-progress-bar mode="indeterminate" />
+  }
+  <div class="table-wrap">
+    <table mat-table [dataSource]="list.items()" class="data">
+      <ng-container matColumnDef="target">
+        <th mat-header-cell *matHeaderCellDef>Reported</th>
+        <td mat-cell *matCellDef="let r">
+          <a class="cell-main" [routerLink]="['/reports', r.id]">{{ r.target.label || 'Deleted item' }}</a>
+          <span class="cell-sub">{{ r.targetType | human }}{{ r.target.exists ? '' : ' · no longer exists' }}</span>
+        </td>
+      </ng-container>
+      <ng-container matColumnDef="reason">
+        <th mat-header-cell *matHeaderCellDef>Reason</th>
+        <td mat-cell *matCellDef="let r">
+          {{ r.reason | human }}
+          @if (r.details) { <span class="cell-sub clamp">{{ r.details }}</span> }
+        </td>
+      </ng-container>
+      <ng-container matColumnDef="reporter">
+        <th mat-header-cell *matHeaderCellDef>Reported by</th>
+        <td mat-cell *matCellDef="let r">
+          {{ r.reporter?.mobile | mobile }}
+          <span class="cell-sub">{{ r.reporter?.role | human }}</span>
+        </td>
+      </ng-container>
+      <ng-container matColumnDef="status">
+        <th mat-header-cell *matHeaderCellDef>Status</th>
+        <td mat-cell *matCellDef="let r">
+          <app-status [value]="r.status" />
+          @if (r.handledBy) { <span class="cell-sub">by {{ r.handledBy.name }}</span> }
+        </td>
+      </ng-container>
+      <ng-container matColumnDef="date">
+        <th mat-header-cell *matHeaderCellDef>Date</th>
+        <td mat-cell *matCellDef="let r">{{ r.createdAt | day: true }}</td>
+      </ng-container>
+      <tr mat-header-row *matHeaderRowDef="columns"></tr>
+      <tr mat-row *matRowDef="let row; columns: columns"></tr>
+    </table>
+  </div>
+  @if (!list.loading() && !list.items().length) {
+    <div class="empty"><mat-icon>outlined_flag</mat-icon><p>No reports here.</p></div>
+  }
+  @if (list.meta(); as m) {
+    <mat-paginator [length]="m.total" [pageIndex]="m.page - 1" [pageSize]="m.limit" [pageSizeOptions]="[20, 50, 100]" (page)="list.pageChange($event)" />
+  }
+</section>

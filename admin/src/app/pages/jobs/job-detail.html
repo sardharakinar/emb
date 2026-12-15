@@ -1,0 +1,155 @@
+<a class="back-link" routerLink="/jobs"><mat-icon>arrow_back</mat-icon>All jobs</a>
+
+@if (job(); as j) {
+  <header class="page-head">
+    <div>
+      <h1>{{ j.title }}</h1>
+      <p>
+        {{ j.companyName }} · {{ j.city | place }}{{ j.area ? ', ' + (j.area | place) : '' }}
+        @if (j.status === 'approved') {
+          · <a [href]="webUrl + '/job/' + j.slug" target="_blank" rel="noopener">View on website</a>
+        }
+      </p>
+    </div>
+    <div class="page-head__actions">
+      <app-status [value]="j.status" />
+      @if (j.isFeatured) { <app-status value="featured" /> }
+    </div>
+  </header>
+
+  @if (j.status === 'pending' && auth.can('jobs.approve')) {
+    <section class="panel decision">
+      <div>
+        <strong>This job is waiting for approval.</strong>
+        <p class="muted">Check the salary, contact number and description. Approve if it is a real embroidery job.</p>
+      </div>
+      <div class="form-actions">
+        <button mat-stroked-button class="danger" [disabled]="busy()" (click)="reject()">Reject</button>
+        <button mat-flat-button [disabled]="busy()" (click)="approve()"><mat-icon>check</mat-icon>Approve</button>
+      </div>
+    </section>
+  }
+  @if (j.rejectionReason && j.status === 'rejected') {
+    <p class="note note--danger space-bottom">Rejected: {{ j.rejectionReason }}</p>
+  }
+
+  <div class="grid-2">
+    <div>
+      @if (editing()) {
+        <section class="panel">
+          <h2>Edit job</h2>
+          <app-job-form [job]="j" (saved)="saved($event)" (cancelled)="editing.set(false)" />
+        </section>
+      } @else {
+        <section class="panel">
+          <div class="panel-head">
+            <h2>Job details</h2>
+            @if (auth.can('jobs.edit')) {
+              <button mat-stroked-button (click)="editing.set(true)"><mat-icon>edit</mat-icon>Edit</button>
+            }
+          </div>
+          <dl class="facts">
+            <div><dt>Category</dt><dd>{{ j.category | place }}</dd></div>
+            <div><dt>Job type</dt><dd>{{ j.jobType | human }}{{ j.workFromHome ? ' · work from home' : '' }}</dd></div>
+            <div><dt>Salary</dt><dd>{{ j.salary | salary }}</dd></div>
+            <div>
+              <dt>Experience</dt>
+              <dd>
+                {{ j.experience.min }}{{ j.experience.max != null ? '–' + j.experience.max : '+' }} years{{ j.experience.fresherAllowed ? ', freshers welcome' : '' }}
+              </dd>
+            </div>
+            <div><dt>Vacancies</dt><dd>{{ j.vacancies }}</dd></div>
+            <div><dt>Education</dt><dd>{{ (j.education | human) || 'Not needed' }}</dd></div>
+            <div><dt>Contact</dt><dd>{{ j.contactNumber | mobile }}</dd></div>
+            <div><dt>WhatsApp</dt><dd>{{ (j.whatsappNumber | mobile) || '–' }}</dd></div>
+            <div><dt>Address</dt><dd>{{ j.address || '–' }}</dd></div>
+            <div><dt>Last date</dt><dd>{{ j.deadline | day }}</dd></div>
+          </dl>
+          @if (j.skills.length) {
+            <h3 class="sub">Skills</h3>
+            <div class="chips">
+              @for (s of j.skills; track s) { <span class="tag">{{ s | human }}</span> }
+            </div>
+          }
+          @if (j.products.length) {
+            <h3 class="sub">Products</h3>
+            <div class="chips">
+              @for (p of j.products; track p) { <span class="tag">{{ p | human }}</span> }
+            </div>
+          }
+          <h3 class="sub">Description</h3>
+          <p class="pre">{{ j.description }}</p>
+        </section>
+      }
+    </div>
+
+    <aside>
+      <section class="panel">
+        <h2>Employer</h2>
+        @if (j.employer; as e) {
+          <p><strong>{{ e.companyName }}</strong></p>
+          <p class="muted">{{ e.mobile | mobile }}</p>
+          <div class="chips space-top">
+            @if (e.verified) { <app-status value="verified" /> }
+            @if (e.userStatus === 'blocked') { <app-status value="blocked" /> }
+          </div>
+          @if (e.userId && auth.can('users.view')) {
+            <p class="space-top"><a [routerLink]="['/users', e.userId]">Open employer account</a></p>
+          }
+        } @else {
+          <p class="muted">The company profile was removed.</p>
+        }
+      </section>
+
+      <section class="panel">
+        <h2>Numbers and dates</h2>
+        <dl class="facts facts--stack">
+          <div><dt>Views · applications · contacts</dt><dd>{{ j.counts.views }} · {{ j.applications }} · {{ j.counts.contacts }}</dd></div>
+          <div><dt>Created</dt><dd>{{ j.createdAt | day: true }}</dd></div>
+          <div><dt>Sent for approval</dt><dd>{{ j.submittedAt | day: true }}</dd></div>
+          <div><dt>Approved</dt><dd>{{ j.approvedAt | day: true }}</dd></div>
+          <div><dt>Ends</dt><dd>{{ j.expiresAt | day }}</dd></div>
+          @if (j.closedAt) { <div><dt>Closed</dt><dd>{{ j.closedAt | day: true }}</dd></div> }
+          @if (j.isFeatured) { <div><dt>Featured until</dt><dd>{{ j.featuredUntil | day }}</dd></div> }
+        </dl>
+      </section>
+
+      <section class="panel">
+        <h2>Actions</h2>
+        <div class="action-list">
+          @if (auth.can('jobs.approve')) {
+            @if (j.status === 'rejected') {
+              <button mat-stroked-button [disabled]="busy()" (click)="approve()"><mat-icon>check</mat-icon>Approve anyway</button>
+            }
+            @if (isLive()) {
+              <button mat-stroked-button class="danger" [disabled]="busy()" (click)="reject()"><mat-icon>block</mat-icon>Take down (reject)</button>
+            }
+          }
+          @if (auth.can('jobs.feature')) {
+            @if (j.isFeatured) {
+              <button mat-stroked-button [disabled]="busy()" (click)="feature(false)"><mat-icon>star_outline</mat-icon>Stop featuring</button>
+            } @else if (isLive()) {
+              <div class="feature-row">
+                <mat-form-field>
+                  <mat-label>Days</mat-label>
+                  <input matInput type="number" min="1" max="90" [(ngModel)]="featureDays" />
+                </mat-form-field>
+                <button mat-stroked-button [disabled]="busy() || featureDays < 1 || featureDays > 90" (click)="feature(true)"><mat-icon>star</mat-icon>Feature</button>
+              </div>
+            }
+          }
+          @if (auth.can('jobs.edit') && canClose()) {
+            <button mat-stroked-button [disabled]="busy()" (click)="close()"><mat-icon>lock</mat-icon>Close job</button>
+          }
+          @if (auth.can('jobs.delete')) {
+            <button mat-button class="danger" [disabled]="busy()" (click)="remove()"><mat-icon>delete</mat-icon>Delete job</button>
+          }
+        </div>
+      </section>
+    </aside>
+  </div>
+} @else if (missing()) {
+  <section class="panel empty"><mat-icon>work_off</mat-icon><p>Job not found. It may have been deleted.</p></section>
+} @else {
+  <div class="loading"><mat-spinner diameter="36" /></div>
+}

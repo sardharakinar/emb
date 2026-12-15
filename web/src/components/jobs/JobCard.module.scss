@@ -1,0 +1,83 @@
+@use 'design-system' as ds;
+
+.card {
+  @include ds.card;
+  padding: ds.space(5);
+  display: flex;
+  gap: ds.space(4);
+  align-items: flex-start;
+}
+
+.logo {
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: ds.radius('lg');
+  background: ds.color('primary');
+  color: ds.color('on-primary');
+  font-weight: ds.font-weight('bold');
+}
+
+.body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: ds.space(2);
+}
+
+.titleRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: ds.space(2);
+
+  h3 {
+    @include ds.text-style('h6');
+    font-size: ds.font-size('md');
+  }
+
+  a {
+    color: ds.color('primary');
+  }
+}
+
+.company {
+  font-size: ds.font-size('sm');
+  color: ds.color('text-muted');
+}
+
+.verified {
+  color: ds.color('secondary-strong');
+  font-weight: ds.font-weight('semibold');
+}
+
+.salary {
+  font-weight: ds.font-weight('bold');
+  font-size: ds.font-size('md');
+  color: ds.color('secondary-strong');
+}
+
+.posted {
+  margin-left: auto;
+  flex-shrink: 0;
+  font-size: ds.font-size('xs');
+  color: ds.color('text-subtle');
+  display: none;
+
+  @include ds.media-up('md') {
+    display: block;
+  }
+}
+
+.featured {
+  border: 2px solid ds.color('accent');
+}
+
+.compact {
+  flex-direction: column;
+  gap: ds.space(2);
+}

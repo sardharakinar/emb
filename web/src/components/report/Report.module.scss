@@ -1,0 +1,98 @@
+@use 'design-system' as ds;
+
+.trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: ds.space(1);
+  color: ds.color('text-muted');
+  font-size: ds.font-size('sm');
+
+  &:hover {
+    color: ds.color('danger');
+  }
+}
+
+.dialog {
+  width: min(520px, calc(100vw - #{ds.space(8)}));
+  max-height: calc(100dvh - #{ds.space(8)});
+  padding: 0;
+  border: 0;
+  border-radius: ds.radius('lg');
+  box-shadow: ds.shadow('lg');
+  background: ds.color('surface');
+  color: ds.color('text');
+
+  &::backdrop {
+    background: ds.color('overlay');
+  }
+}
+
+.inner {
+  display: flex;
+  flex-direction: column;
+  gap: ds.space(4);
+  padding: ds.space(6);
+}
+
+.head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: ds.space(3);
+
+  h2 {
+    @include ds.text-style('h5');
+  }
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: ds.space(4);
+}
+
+.safety {
+  display: flex;
+  align-items: center;
+  gap: ds.space(2);
+  margin: 0;
+  padding: ds.space(3);
+  border-radius: ds.radius('md');
+  background: ds.color('warning-soft');
+  color: ds.color('warning');
+  font-weight: ds.font-weight('semibold');
+  font-size: ds.font-size('sm');
+}
+
+.reasons {
+  display: flex;
+  flex-direction: column;
+  gap: ds.space(2);
+  margin: 0;
+  padding: 0;
+  border: 0;
+
+  legend {
+    margin-bottom: ds.space(2);
+    font-weight: ds.font-weight('semibold');
+  }
+}
+
+.details {
+  display: flex;
+  flex-direction: column;
+  gap: ds.space(1);
+}
+
+.textarea {
+  min-height: 84px;
+  padding-block: ds.space(2);
+  resize: vertical;
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: ds.space(3);
+  flex-wrap: wrap;
+}

@@ -1,0 +1,78 @@
+<header class="page-head">
+  <div>
+    <h1>Image review</h1>
+    <p>New photos and portfolio images. Remove anything that is not the person's own work, is not embroidery, or is not decent.</p>
+  </div>
+  @if (state() === 'pending' && list.items().length > 1) {
+    <div class="page-head__actions">
+      <button mat-stroked-button (click)="approveAll()"><mat-icon>done_all</mat-icon>Approve this page</button>
+    </div>
+  }
+</header>
+
+<div class="filters">
+  <mat-button-toggle-group [value]="state()" (change)="list.setQuery({ moderation: $event.value === 'pending' ? null : $event.value })" aria-label="Review state">
+    <mat-button-toggle value="pending">Waiting ({{ pendingTotal() }})</mat-button-toggle>
+    <mat-button-toggle value="approved">Approved</mat-button-toggle>
+    <mat-button-toggle value="removed">Removed</mat-button-toggle>
+  </mat-button-toggle-group>
+  <mat-button-toggle-group [value]="kind() ?? ''" (change)="list.setQuery({ kind: $event.value })" aria-label="Image type">
+    @for (k of kinds; track k.value) {
+      <mat-button-toggle [value]="k.value">
+        {{ k.label }}
+        @if (k.value && list.meta()?.pendingByKind?.[k.value]) {
+          ({{ list.meta()?.pendingByKind?.[k.value] }})
+        }
+      </mat-button-toggle>
+    }
+  </mat-button-toggle-group>
+</div>
+
+@if (list.loading()) {
+  <mat-progress-bar mode="indeterminate" />
+}
+
+<div class="gallery">
+  @for (f of list.items(); track f.id) {
+    <figure class="shot">
+      @if (state() === 'removed') {
+        <div class="shot__gone"><mat-icon>hide_image</mat-icon></div>
+      } @else {
+        <a [href]="f.url" target="_blank" rel="noopener" class="shot__img">
+          <img [src]="f.url" [alt]="f.caption || 'Uploaded image'" loading="lazy" />
+        </a>
+      }
+      <figcaption>
+        <span class="shot__kind">{{ f.kind | human }} · {{ f.createdAt | day }}</span>
+        @if (f.caption) { <span class="shot__caption">{{ f.caption }}</span> }
+        @if (f.owner; as o) {
+          @if (auth.can('users.view')) {
+            <a [routerLink]="['/users', o.userId]">{{ o.name || (o.mobile | mobile) }}</a>
+          } @else {
+            <span>{{ o.name || (o.mobile | mobile) }}</span>
+          }
+        }
+      </figcaption>
+      @if (state() !== 'removed') {
+        <div class="shot__actions">
+          <button mat-button class="danger" [disabled]="busy().has(f.id)" (click)="decide(f, 'removed')">Remove</button>
+          @if (state() === 'pending') {
+            <button mat-flat-button [disabled]="busy().has(f.id)" (click)="decide(f, 'approved')">Approve</button>
+          }
+        </div>
+      }
+    </figure>
+  }
+</div>
+
+@if (!list.loading() && !list.items().length) {
+  <section class="panel empty">
+    <mat-icon>task_alt</mat-icon>
+    <p>{{ state() === 'pending' ? 'All caught up. No images are waiting.' : 'No images here.' }}</p>
+  </section>
+}
+@if (list.meta(); as m) {
+  @if (m.total > m.limit) {
+    <mat-paginator [length]="m.total" [pageIndex]="m.page - 1" [pageSize]="m.limit" [hidePageSize]="true" (page)="list.pageChange($event)" />
+  }
+}

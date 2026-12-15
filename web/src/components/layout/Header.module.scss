@@ -1,0 +1,128 @@
+@use 'design-system' as ds;
+
+.header {
+  position: sticky;
+  top: 0;
+  z-index: ds.z('header');
+  background: ds.color('surface');
+  border-bottom: 1px solid ds.color('border');
+}
+
+.inner {
+  @include ds.container;
+  display: flex;
+  align-items: center;
+  gap: ds.space(6);
+  min-height: ds.layout('header-height');
+}
+
+.brand {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: ds.space(3);
+  color: ds.color('primary');
+  font-weight: ds.font-weight('extrabold');
+  font-size: ds.font-size('lg');
+
+  &:hover {
+    color: ds.color('primary');
+    text-decoration: none;
+  }
+}
+
+.nav {
+  display: none;
+  gap: ds.space(1);
+
+  @include ds.media-up('lg') {
+    display: flex;
+  }
+
+  a {
+    padding: ds.space(2) ds.space(3);
+    border-radius: ds.radius('md');
+    color: ds.color('text');
+    font-weight: ds.font-weight('semibold');
+
+    &:hover {
+      background: ds.color('bg');
+      text-decoration: none;
+      color: ds.color('primary');
+    }
+
+    &[aria-current='page'] {
+      color: ds.color('secondary-strong');
+    }
+  }
+}
+
+.actions {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: ds.space(2);
+}
+
+.actions .desktopOnly {
+  display: none;
+
+  @include ds.media-up('md') {
+    display: inline-flex;
+  }
+}
+
+.lang {
+  min-height: ds.layout('control-height-sm');
+  padding: 0 ds.space(2);
+  border: 1px solid ds.color('border-strong');
+  border-radius: ds.radius('md');
+  background: ds.color('surface');
+  font-size: ds.font-size('sm');
+  font-weight: ds.font-weight('medium');
+}
+
+.user {
+  font-size: ds.font-size('sm');
+  color: ds.color('text-muted');
+}
+
+.actions .menuBtn {
+  @include ds.media-up('lg') {
+    display: none;
+  }
+}
+
+.drawer {
+  border-top: 1px solid ds.color('border');
+  background: ds.color('surface');
+  padding: ds.space(3) 0 ds.space(5);
+
+  @include ds.media-up('lg') {
+    display: none;
+  }
+
+  nav {
+    @include ds.container;
+    display: flex;
+    flex-direction: column;
+    gap: ds.space(1);
+  }
+
+  a,
+  button {
+    padding: ds.space(3) 0;
+    color: ds.color('text');
+    font-weight: ds.font-weight('semibold');
+    text-align: left;
+  }
+}
+
+.brandName {
+  white-space: nowrap;
+  display: none;
+
+  @include ds.media-up('sm') {
+    display: inline;
+  }
+}

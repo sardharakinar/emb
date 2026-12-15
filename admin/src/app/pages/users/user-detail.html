@@ -1,0 +1,184 @@
+<a class="back-link" routerLink="/users"><mat-icon>arrow_back</mat-icon>All users</a>
+
+@if (user(); as u) {
+  <header class="page-head">
+    <div>
+      <h1>{{ u.name || (u.mobile | mobile) }}</h1>
+      <p>{{ u.role | human }} · {{ u.mobile | mobile }} · joined {{ u.createdAt | day }}</p>
+    </div>
+    <div class="page-head__actions">
+      <app-status [value]="u.status" />
+      @if (u.verified) {
+        <app-status value="verified" />
+      }
+    </div>
+  </header>
+
+  <div class="grid-2">
+    <div>
+      @if (u.worker; as w) {
+        <section class="panel">
+          <h2>Worker profile</h2>
+          <dl class="facts">
+            <div><dt>Full name</dt><dd>{{ w.fullName }}</dd></div>
+            <div><dt>WhatsApp</dt><dd>{{ (w.whatsapp | mobile) || '–' }}</dd></div>
+            <div><dt>City</dt><dd>{{ w.city | place }}{{ w.area ? ', ' + (w.area | place) : '' }}</dd></div>
+            <div><dt>Experience</dt><dd>{{ w.isFresher ? 'Fresher' : w.experienceYears + ' years' }}</dd></div>
+            <div><dt>Portfolio images</dt><dd>{{ w.portfolioCount }}</dd></div>
+            <div><dt>Verified</dt><dd>{{ w.isVerified ? 'Yes' : 'No' }}</dd></div>
+          </dl>
+          @if (w.categories.length) {
+            <h3 class="sub">Work categories</h3>
+            <div class="chips">
+              @for (c of w.categories; track c.id) {
+                <span class="tag">{{ c | place }}</span>
+              }
+            </div>
+          }
+          @if (w.skills.length) {
+            <h3 class="sub">Skills</h3>
+            <div class="chips">
+              @for (s of w.skills; track s) {
+                <span class="tag">{{ s | human }}</span>
+              }
+            </div>
+          }
+          @if (w.about) {
+            <h3 class="sub">About</h3>
+            <p class="pre">{{ w.about }}</p>
+          }
+          @if (w.photo; as photo) {
+            <h3 class="sub">Photo</h3>
+            <img class="photo" [src]="photo.url" alt="Profile photo" width="120" height="120" loading="lazy" />
+          }
+        </section>
+        @if (u.designer; as d) {
+          <section class="panel">
+            <h2>Designer profile</h2>
+            <p>{{ d.headline || 'No headline' }}</p>
+            <div class="chips">
+              <app-status [value]="d.isListed ? 'listed' : 'hidden'" />
+              @if (d.isVerified) { <app-status value="verified" /> }
+              @if (d.isFeatured) { <app-status value="featured" /> }
+            </div>
+            <p><a routerLink="/designers">Manage designers</a></p>
+          </section>
+        }
+      } @else if (u.employer; as e) {
+        <section class="panel">
+          <h2>Company profile</h2>
+          <dl class="facts">
+            <div><dt>Company</dt><dd>{{ e.companyName }}</dd></div>
+            <div><dt>Owner</dt><dd>{{ e.ownerName || '–' }}</dd></div>
+            <div><dt>GST number</dt><dd>{{ e.gstNumber || '–' }}</dd></div>
+            <div><dt>Machines</dt><dd>{{ e.machineCount ?? '–' }}</dd></div>
+            <div><dt>City</dt><dd>{{ e.city | place }}{{ e.area ? ', ' + (e.area | place) : '' }}</dd></div>
+            <div><dt>Address</dt><dd>{{ e.address || '–' }}</dd></div>
+          </dl>
+          @if (e.products.length) {
+            <h3 class="sub">Products</h3>
+            <div class="chips">
+              @for (p of e.products; track p) {
+                <span class="tag">{{ p | human }}</span>
+              }
+            </div>
+          }
+          @if (e.about) {
+            <h3 class="sub">About</h3>
+            <p class="pre">{{ e.about }}</p>
+          }
+          @if (e.logo; as logo) {
+            <h3 class="sub">Logo</h3>
+            <img class="photo" [src]="logo.url" alt="Company logo" width="120" height="120" loading="lazy" />
+          }
+        </section>
+      } @else {
+        <section class="panel empty">
+          <mat-icon>person_off</mat-icon>
+          <p>This user has not filled a profile yet.</p>
+        </section>
+      }
+    </div>
+
+    <aside>
+      <section class="panel">
+        <h2>Activity</h2>
+        <dl class="facts facts--stack">
+          @if (u.counts.applications !== undefined) {
+            <div><dt>Applications sent</dt><dd>{{ u.counts.applications }}</dd></div>
+          }
+          @if (u.counts.jobs; as jobs) {
+            <div>
+              <dt>Jobs</dt>
+              <dd>{{ jobs.approved }} live · {{ jobs.pending }} pending · {{ jobs.closed }} closed · {{ jobs.rejected }} rejected</dd>
+            </div>
+          }
+          <div><dt>Contacts made</dt><dd>{{ u.counts.contactsMade }}</dd></div>
+          <div><dt>Reports against</dt><dd>{{ u.counts.reportsAgainst }}</dd></div>
+          <div><dt>Last login</dt><dd>{{ u.lastLoginAt | day: true }}</dd></div>
+        </dl>
+        @if (u.employer && auth.can('jobs.view')) {
+          <p class="space-top"><a [routerLink]="['/jobs']" [queryParams]="{ employer: u.employer.id }">See this company's jobs</a></p>
+        }
+      </section>
+
+      @if (u.employer; as e) {
+        <section class="panel">
+          <h2>Verification</h2>
+          <p><app-status [value]="e.verification.status" [label]="e.verification.status === 'pending' ? 'Asked to verify' : ''" /></p>
+          @if (e.verification.note) {
+            <p class="muted space-top">Note: {{ e.verification.note }}</p>
+          }
+          @if (e.verification.reviewedAt) {
+            <p class="muted">Reviewed {{ e.verification.reviewedAt | day: true }}</p>
+          }
+          @if (auth.can('users.verify')) {
+            <div class="form-actions">
+              @if (e.verification.status !== 'rejected') {
+                <button mat-stroked-button class="danger" [disabled]="busy()" (click)="verify(false)">Reject</button>
+              }
+              @if (e.verification.status !== 'verified') {
+                <button mat-flat-button [disabled]="busy()" (click)="verify(true)">Verify company</button>
+              }
+            </div>
+          }
+        </section>
+      }
+
+      @if (u.worker && auth.can('users.verify')) {
+        <section class="panel">
+          <h2>Verified badge</h2>
+          <p class="muted">Give the badge after you have checked the worker's identity or work.</p>
+          <div class="form-actions">
+            @if (u.worker.isVerified) {
+              <button mat-stroked-button class="danger" [disabled]="busy()" (click)="verify(false)">Remove badge</button>
+            } @else {
+              <button mat-flat-button [disabled]="busy()" (click)="verify(true)">Verify worker</button>
+            }
+          </div>
+        </section>
+      }
+
+      @if (auth.can('users.block')) {
+        <section class="panel">
+          <h2>Account access</h2>
+          @if (u.status === 'active') {
+            <p class="muted">Blocking signs the user out everywhere.</p>
+            <div class="form-actions">
+              <button mat-flat-button class="danger" [disabled]="busy()" (click)="toggleBlock()">Block user</button>
+            </div>
+          } @else {
+            <p class="note note--danger">This user is blocked.</p>
+            <div class="form-actions">
+              <button mat-stroked-button [disabled]="busy()" (click)="toggleBlock()">Unblock</button>
+            </div>
+          }
+        </section>
+      }
+    </aside>
+  </div>
+} @else if (missing()) {
+  <section class="panel empty"><mat-icon>person_off</mat-icon><p>User not found.</p></section>
+} @else {
+  <div class="loading"><mat-spinner diameter="36" /></div>
+}

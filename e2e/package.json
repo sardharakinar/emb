@@ -1,0 +1,18 @@
+{
+  "name": "embroidery-jobs-e2e",
+  "private": true,
+  "description": "End-to-end and responsive tests for the website and admin panel",
+  "type": "module",
+  "scripts": {
+    "test": "playwright test",
+    "test:headed": "playwright test --headed",
+    "report": "playwright show-report",
+    "stack": "node stack.mjs"
+  },
+  "engines": {
+    "node": ">=22.9"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.0"
+  }
+}

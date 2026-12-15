@@ -1,0 +1,58 @@
+<a class="skip-link" href="#main">Skip to content</a>
+<mat-sidenav-container class="shell">
+  <mat-sidenav
+    class="shell__nav"
+    [mode]="compact() ? 'over' : 'side'"
+    [opened]="!compact() || menuOpen()"
+    (closedStart)="menuOpen.set(false)"
+  >
+    <div class="brand">
+      <span class="brand__mark" aria-hidden="true">EJ</span>
+      <span class="brand__text">
+        <strong>Embroidery Jobs</strong>
+        <small>Admin panel</small>
+      </span>
+    </div>
+    <nav aria-label="Admin sections">
+      @for (group of groups(); track group.label) {
+        <p class="nav-group">{{ group.label }}</p>
+        <mat-nav-list>
+          @for (item of group.items; track item.path) {
+            <a mat-list-item [routerLink]="item.path" routerLinkActive="is-active" #rla="routerLinkActive" [attr.aria-current]="rla.isActive ? 'page' : null">
+              <mat-icon matListItemIcon>{{ item.icon }}</mat-icon>
+              <span matListItemTitle>{{ item.label }}</span>
+            </a>
+          }
+        </mat-nav-list>
+      }
+    </nav>
+  </mat-sidenav>
+
+  <mat-sidenav-content class="shell__body">
+    <mat-toolbar class="topbar">
+      @if (compact()) {
+        <button mat-icon-button aria-label="Open menu" (click)="menuOpen.set(true)">
+          <mat-icon>menu</mat-icon>
+        </button>
+      }
+      <span class="topbar__spacer"></span>
+      @if (admin(); as a) {
+        <button mat-button class="topbar__user" [matMenuTriggerFor]="userMenu">
+          <span class="avatar" aria-hidden="true">{{ a.name.charAt(0) }}</span>
+          <span class="topbar__who">
+            <strong>{{ a.name }}</strong>
+            <small>{{ roleLabel() }}</small>
+          </span>
+          <mat-icon iconPositionEnd>expand_more</mat-icon>
+        </button>
+        <mat-menu #userMenu="matMenu" xPosition="before">
+          <a mat-menu-item routerLink="/account"><mat-icon>key</mat-icon>Change password</a>
+          <button mat-menu-item (click)="logout()"><mat-icon>logout</mat-icon>Sign out</button>
+        </mat-menu>
+      }
+    </mat-toolbar>
+    <main id="main" class="page" tabindex="-1">
+      <router-outlet />
+    </main>
+  </mat-sidenav-content>
+</mat-sidenav-container>

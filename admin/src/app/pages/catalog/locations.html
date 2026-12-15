@@ -1,0 +1,78 @@
+<header class="page-head">
+  <div>
+    <h1>Locations</h1>
+    <p>Countries, states, cities and areas. Open a place to see the places inside it.</p>
+  </div>
+  <div class="page-head__actions">
+    <button mat-flat-button (click)="edit()"><mat-icon>add</mat-icon>New {{ level() }}</button>
+  </div>
+</header>
+
+<nav class="crumbs" aria-label="Location path">
+  <button mat-button (click)="goTo(0)" [disabled]="!trail().length">All countries</button>
+  @for (t of trail(); track t.id; let i = $index; let last = $last) {
+    <mat-icon aria-hidden="true">chevron_right</mat-icon>
+    <button mat-button (click)="goTo(i + 1)" [disabled]="last">{{ t.name.en }}</button>
+  }
+</nav>
+
+<div class="filters">
+  <mat-form-field class="filters__search">
+    <mat-label>Search {{ level() | human }} names</mat-label>
+    <mat-icon matPrefix>search</mat-icon>
+    <input matInput type="search" [value]="q()" (input)="search($any($event.target).value)" />
+  </mat-form-field>
+</div>
+
+<section class="panel panel--flush">
+  @if (loading()) {
+    <mat-progress-bar mode="indeterminate" />
+  }
+  <div class="table-wrap">
+    <table mat-table [dataSource]="items()" class="data">
+      <ng-container matColumnDef="name">
+        <th mat-header-cell *matHeaderCellDef>{{ level() | human }}</th>
+        <td mat-cell *matCellDef="let l">
+          @if (canOpen()) {
+            <button mat-button class="link-button" (click)="open(l)">{{ l.name.en }}<mat-icon iconPositionEnd>chevron_right</mat-icon></button>
+          } @else {
+            <span class="cell-main">{{ l.name.en }}</span>
+          }
+          <span class="cell-sub">
+            <span lang="hi">{{ l.name.hi || '–' }}</span> · <span lang="gu">{{ l.name.gu || '–' }}</span>
+          </span>
+        </td>
+      </ng-container>
+      <ng-container matColumnDef="slug">
+        <th mat-header-cell *matHeaderCellDef>Slug</th>
+        <td mat-cell *matCellDef="let l"><code>{{ l.slug }}</code></td>
+      </ng-container>
+      <ng-container matColumnDef="children">
+        <th mat-header-cell *matHeaderCellDef>Inside</th>
+        <td mat-cell *matCellDef="let l">{{ l.type === 'area' ? '–' : l.children }}</td>
+      </ng-container>
+      <ng-container matColumnDef="order">
+        <th mat-header-cell *matHeaderCellDef>Order</th>
+        <td mat-cell *matCellDef="let l">{{ l.sortOrder }}</td>
+      </ng-container>
+      <ng-container matColumnDef="active">
+        <th mat-header-cell *matHeaderCellDef>On</th>
+        <td mat-cell *matCellDef="let l">
+          <mat-slide-toggle [checked]="l.isActive" (change)="toggle(l)" [aria-label]="'Show ' + l.name.en" />
+        </td>
+      </ng-container>
+      <ng-container matColumnDef="actions">
+        <th mat-header-cell *matHeaderCellDef><span class="cdk-visually-hidden">Actions</span></th>
+        <td mat-cell *matCellDef="let l" class="cell-actions">
+          <button mat-icon-button (click)="edit(l)" [attr.aria-label]="'Edit ' + l.name.en"><mat-icon>edit</mat-icon></button>
+          <button mat-icon-button (click)="remove(l)" [attr.aria-label]="'Delete ' + l.name.en"><mat-icon>delete</mat-icon></button>
+        </td>
+      </ng-container>
+      <tr mat-header-row *matHeaderRowDef="columns"></tr>
+      <tr mat-row *matRowDef="let row; columns: columns" [class.is-off]="!row.isActive"></tr>
+    </table>
+  </div>
+  @if (!loading() && !items().length) {
+    <div class="empty"><mat-icon>location_off</mat-icon><p>No places here yet.</p></div>
+  }
+</section>
