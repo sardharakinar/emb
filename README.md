@@ -50,4 +50,4 @@ GitHub Actions runs all of it on every push (`.github/workflows/ci.yml`).
 
 ## Deploying
 
-See [DEPLOYMENT.md](DEPLOYMENT.md): Atlas, R2, MSG91, Render (`render.yaml`), two Vercel projects, domains, the smoke test (`scripts/smoke.mjs`), search engines, releases and rollback.
+See [DEPLOY-CHECKLIST.md](DEPLOY-CHECKLIST.md) for a tick-box list of every step and what to check, and [DEPLOYMENT.md](DEPLOYMENT.md) for the details: Atlas, R2, MSG91, Render (`render.yaml`), two Vercel projects, domains, the smoke test (`scripts/smoke.mjs`), search engines, releases and rollback.
